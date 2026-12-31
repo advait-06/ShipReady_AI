@@ -431,6 +431,11 @@ function localReview() {
       if (example)
         message.textContent =
           "Sample salon app · No personal files used. Select Run AI review below.";
+      window.offerSave?.(
+        output,
+        example ? "sample" : remote ? "github" : "local",
+        rows,
+      );
       dispose = reviewCoach(output, texts, hashes, source, issues, example);
       output.scrollIntoView({ block: "start" });
       const promptButton = output.querySelector("#reviewLocal");

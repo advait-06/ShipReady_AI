@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>ShipReady AI · Local workspace</title>
     <link rel="stylesheet" href="/web/style.css" />
@@ -14,10 +15,21 @@
     <header>
       <nav>
         <strong><b>↗</b> ShipReady AI</strong
-        ><span>● &nbsp; Offline workspace</span><button id="home">Home</button>
+        ><span>● &nbsp; Offline workspace</span><button id="home">Home</button
+        ><button id="account" hidden>Sign in</button>
       </nav>
     </header>
     <main>
+      <article id="historyPanel" hidden>
+        <div class="row">
+          <h2>My reports</h2>
+          <button id="reloadHistory" hidden>Refresh</button
+          ><button id="signout" hidden>Sign out</button
+          ><button id="closeHistory">Close</button>
+        </div>
+        <p role="status"></p>
+        <div id="savedReviews"></div>
+      </article>
       <div role="alert" id="error"></div>
       <section id="view" aria-live="polite" tabindex="-1"></section>
       <article id="local" tabindex="-1">

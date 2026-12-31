@@ -67,3 +67,7 @@ The browser contacts api.github.com directly. GitHub receives your IP address an
 Up to twenty requests per review, 30 seconds, 1 MiB per response and 4 MiB total JSON. Each decoded file must be at most 256 KiB. Links, submodules and oversized files are skipped. No archives or redirects. The same 20 browser checks apply, including strict JSON parsing. The report identifies the revision, folder, excluded files and hashes. React files can also come from src, app or src/app below the chosen folder. Only the first match for each allowed filename is used.
 
 Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python github_e2e.py` against the static build for mocked desktop and mobile tests.
+
+## Step 2 · Optional hosted accounts
+
+The Amplify preview now includes **Sign in** and **My reports**. Save up to 10 check summaries each day and reopen them for 30 days. Source files and AI messages stay out of report storage. The optional account dashboard uses a separate AWS stack. The Python development server continues to work without AWS credentials. See [account setup, limits and tests](cloud/README.md).

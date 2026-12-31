@@ -37,3 +37,7 @@ Expand the benign UI fixture corpus to cover component markup, nested controls, 
 ## Browser AI milestone (supersedes the earlier local-only status)
 
 The Amplify preview now includes direct public GitHub reads, 20 basic checks and an optional on-device semantic model for six workflows. See [AI review](AI_REVIEW.md) for exact limits. The Python service is still local. Private repositories, full codebase analysis, cloud history and live website testing remain out of scope.
+
+## Step 2 · Account services
+
+The hosted build now includes optional Cognito sign-in, per-account report history, daily save limits, background summary processing, expiry and deletion. See [account boundaries](../cloud/README.md). This supersedes earlier references to missing cloud history. Real customer onboarding and end-to-end email verification are not release-tested.

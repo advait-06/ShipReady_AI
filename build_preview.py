@@ -23,6 +23,21 @@ def build():
         "<head>",
         """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; base-uri 'none'; form-action 'none'">""",
     )
+    cloud = json.loads(Path("cloud/config.json").read_text())
+    html = html.replace(
+        "https://api.github.com;",
+        "https://api.github.com " + cloud["LoginUrl"] + " " + cloud["ApiUrl"] + ";",
+    )
+    html = html.replace(
+        '<script defer src="/web/local.js">',
+        '<script defer src="/web/account.js"></script><script defer src="/web/local.js">',
+    )
+    (dest / "web/account.js").write_text(
+        Path("web/account.js").read_text()
+        + "\nwindow.offerSave=reportsAccount("
+        + json.dumps(cloud)
+        + ");"
+    )
     (dest / "index.html").write_text(html)
     extras = [
         "web/inference.js",
@@ -59,6 +74,7 @@ def build():
     with zipfile.ZipFile("amplify-preview.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for name in (
             *extras,
+            "web/account.js",
             "index.html",
             "web/style.css",
             "web/app.js",
