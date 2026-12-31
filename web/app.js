@@ -32,42 +32,114 @@ function save(name, body) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function scope() {
-  return `<label>Source snapshot<select id="ref"><option value="original">Field Notes · Original</option><option value="revised">Field Notes · Revised</option></select></label><label>Inspection budget<select id="budget"><option value="20">20 calls · Full fixture</option><option value="4">4 calls · Limited sample</option></select></label><label><input required type="checkbox"> I approve local checks on this fixture only.</label><button class="primary">Start audit →</button>`;
+function myProject() {
+  $("#local").focus();
+  $("#local").scrollIntoView({ block: "start" });
 }
-async function launch(p) {
-  const j = await api("/" + p.id + "/jobs", {
-    ref: $("#ref").value,
-    budget: Number($("#budget").value),
-    key: crypto.randomUUID(),
-    consent: true,
-  });
+async function launch(p, ref = "original", budget = 20) {
+  const history = await api("/" + p.id + "/jobs");
+  const existing = history.find(
+    (h) => h.ref === ref && h.status === "complete",
+  );
+  const j =
+    budget === 20 && existing
+      ? existing.id
+      : await api("/" + p.id + "/jobs", {
+          ref,
+          budget,
+          key: crypto.randomUUID(),
+          consent: true,
+        });
   await openJob(p, j);
 }
+const simple = {
+  ALT: [
+    "A photo needs a description",
+    "Someone who listens to the page could miss what the photo shows.",
+    "Ask your AI to describe the photo. Turn off images and check that the description makes sense.",
+  ],
+  BUTTON: [
+    "A button looks empty",
+    "People may not know how to save a note.",
+    "Check the button on the page. If it saves a note, make sure it says “Save note”.",
+  ],
+  SEARCH: [
+    "The search box may need a name",
+    "Someone using a screen reader may hear a blank field.",
+    "Check that the search box is announced as “Find notes”.",
+  ],
+  SIZE: [
+    "The page may jump as photos load",
+    "People could tap the wrong thing if a photo moves the page.",
+    "Reserve space for photos. Open the page on a slow connection and watch for movement.",
+  ],
+  LANG: [
+    "Tell reading tools which language to use",
+    "A screen reader may pronounce words incorrectly.",
+    "Set the page language and listen to a note using a screen reader.",
+  ],
+  VIEW: [
+    "The page may look tiny on a phone",
+    "Readers may need to zoom in to read a note.",
+    "Ask your AI to fit the page to the phone. Try reading it on a small screen.",
+  ],
+  DESC: [
+    "Add a short description for search results",
+    "People browsing search results may not know what the app does.",
+    "Ask your AI to add a one-sentence summary and show you the updated page description.",
+  ],
+  STRICT: [
+    "Catch mistakes earlier",
+    "A feature expecting a number might get words instead.",
+    "Ask your AI to turn on stricter checks gradually and show which features need attention.",
+  ],
+  RETURN: [
+    "Check for actions that give no answer",
+    "A feature could leave someone waiting without a result.",
+    "Ask your AI to test each possible outcome, including when nothing is found.",
+  ],
+  SETUP: [
+    "Explain how to start the app",
+    "A teammate could get stuck before opening the app.",
+    "Add setup instructions and ask someone new to follow them.",
+  ],
+};
+
 async function home() {
   const g = ++generation;
   view.innerHTML = "Loading workspace…";
   const projects = await api("");
   if (g != generation) return;
-  view.innerHTML = `<div class="grid"><aside><small>LOCAL DEMO &nbsp; / &nbsp; SOURCE ONLY</small><h1>What should you fix first?</h1><p>Try a release review on Field Notes, a fictional journal app. See the evidence, copy a focused prompt and compare two versions.</p><hr><h3>01 &nbsp; Inspect the source</h3><p>18 checks across markup, project settings, Python and setup notes.</p><h3>02 &nbsp; Review the findings</h3><p>Separate confirmed gaps from questions that need a closer look.</p><h3>03 &nbsp; Compare revisions</h3><p>Run the revised fixture to see what changed.</p><hr>Free · No model calls or uploads<p>GitHub and live browsing are disabled. Use fictional labels only. Local records expire after 24 hours.</p></aside><article><h2>New fixture audit</h2><form><label>Project label<input maxlength="50" id="name" required value="Field Notes"></label><label>Product context<select id="product">${options(["Web", "Internal", "Portfolio", "SaaS"])}</select></label><details><summary>Audience and preservation goals</summary><label>Audience<select id="audience">${options(["Visitors", "Members", "Team"])}</select></label><label>Data context<select id="maturity">${options(["Prototype", "Simulate existing users"])}</select></label><label>Keep intact<select id="preserve">${options(["Note history", "Search behavior", "Page layout"])}</select></label></details><label>Coding assistant<select id="platform">${options(platforms)}</select></label>${scope()}</form></article></div><article><h2>Recent projects</h2><div class="row" id="recent">${projects.length ? "" : "Your first report will appear here."}</div></article>`;
-  for (const p of projects) {
+  view.innerHTML = `<aside><small>NEW TO SHIPREADY?</small><h1>See what to fix first.</h1><p>Try a demo with Field Notes, a made-up journal app. See a problem, get a message for your AI coding tool, then see what changed in the improved version.</p><div class="row"><button id="tryDemo">Try a demo audit →</button><button class="quiet" id="own">Check my own app</button></div><p class="hint">No sign-up or files needed for the demo. Your app stays unchanged.</p></aside>
+ ${projects.length ? '<details><summary>Past demos</summary><div class="row" id="recent"></div></details>' : ""}`;
+  $("#own").onclick = myProject;
+  for (const [i, p] of projects.entries()) {
     const btn = document.createElement("button");
-    btn.textContent = p.name;
+    btn.textContent = p.name + " · " + (projects.length - i);
     btn.onclick = () => openJob(p);
     $("#recent").append(btn);
   }
-  $("form").onsubmit = async (e) => {
-    e.preventDefault();
-    const p = {
-      name: $("#name").value,
-      audience: $("#audience").value,
-      maturity: $("#maturity").value,
-      preserve: $("#preserve").value,
-      product: $("#product").value,
-      platform: $("#platform").value,
-    };
-    p.id = await api("", p);
-    await launch(p);
+  $("#tryDemo").onclick = async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    button.textContent = "Opening the example…";
+    try {
+      const p = projects.find(
+        (x) => x.name === "Field Notes" && x.product === "Web",
+      ) || {
+        name: "Field Notes",
+        platform: "Generic",
+        product: "Web",
+        audience: "Visitors",
+        maturity: "Prototype",
+        preserve: "Note history",
+      };
+      if (!p.id) p.id = await api("", p);
+      await launch(p);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Try a demo audit →";
+    }
   };
 }
 $("#home").onclick = home;
@@ -79,14 +151,8 @@ async function openJob(p, id) {
   const history = await api(base);
   if (g != generation) return;
   id ??= history[0]?.id;
-  if (!id) {
-    view.innerHTML = "<form>" + scope() + "</form>";
-    $("form").onsubmit = (e) => {
-      e.preventDefault();
-      launch(p);
-    };
-    return;
-  }
+  if (!id) return launch(p);
+
   const index = history.findIndex((x) => x.id == id),
     prev = history[index + 1],
     path = base + "/" + id;
@@ -103,25 +169,40 @@ async function openJob(p, id) {
   const findings = s.rows
     .filter((r) => r.kind)
     .sort((a, b) => a.priority.localeCompare(b.priority));
-  const title = p.name + " · " + history[index].ref;
-  view.innerHTML = `<aside><small>FIXTURE REPORT / ${s.status.toUpperCase()} / ${s.used} CALLS</small><h1 id="title"></h1><h2>${s.verdict}</h2><div class="row metrics"><span>${pct(s.coverage)} coverage</span><span>${pct(s.score)} on assessed checks</span></div><p>Source only. Safety, data handling and live journeys remain unverified. Before release, review these with a qualified person and try slow, empty and error states on a phone.</p></aside>
- <article><div class="row"><button id="rescan" class="primary">Re-audit</button><select aria-label="History" id="history">${options(history.map((h, i) => "#" + (history.length - i) + " · " + h.ref))}</select><button id="json">JSON</button><button id="md">Markdown</button><button id="delete">Delete project</button></div><form hidden>${scope()}</form></article>
+  const before = history[index].ref === "original";
+  const title = p.name + (before ? " · Before changes" : " · After changes");
+  const missing = findings.filter((r) => r.status === "fail").length;
+  const improved = Object.values(s.comparison || {}).filter(
+    (x) => x === "Resolved",
+  ).length;
+  view.innerHTML = `<aside><small>SAMPLE APP · ${s.status === "complete" ? "DEMO" : s.status.toUpperCase()}</small><h1 id="title"></h1>
+ <h2>${findings.length ? missing + " missing items · " + (findings.length - missing) + " things to check" : s.used ? "No issues found in the checks that ran" : "No checks completed"}</h2>
+ <p>${before ? "Start with the first item below. You can copy a message to see what you would ask your AI to do." : "This is a second example we prepared. ShipReady didn’t change any files."} ${improved ? improved + " earlier items now pass." : ""}</p>
+ <div class="row"><button id="rescan">${before ? "See the improved version →" : "See the original version"}</button><button class="quiet" id="own">Check my own app</button></div>
+ <p class="hint">We checked files only. We haven’t tested the running app or confirmed it’s safe to launch.</p></aside>
+ <details><summary>Past versions and downloads</summary><div class="row"><select aria-label="History" id="history">${options(history.map((h, i) => "#" + (history.length - i) + " · " + (h.ref === "original" ? "Before" : "After")))}</select><button id="json">Download data</button><button id="md">Download report</button><button id="short">Try fewer checks</button><button id="delete">Delete demo</button></div></details>
+
+
  ${
    s.comparison
      ? `<article><h2>Changes since the previous audit</h2>${
          Object.entries(s.comparison)
-           .map(([k, v]) => s.rows.find((r) => r.id == k)?.title + " — " + v)
+           .map(([k, v]) => (simple[k]?.[0] || k) + " — " + v)
            .join("<br>") || "No comparable findings"
        }</article>`
      : ""
  }
- <article><h2>Start here</h2>${
+ <article><h2>${findings.length ? "Start here" : "What to try next"}</h2>${
    findings
      .slice(0, 3)
-     .map((r, i) => "<p>" + (i + 1) + ". " + r.title + " · " + r.kind + "</p>")
-     .join("") || "No findings in the assessed checks."
+     .map(
+       (r, i) =>
+         "<p>" + (i + 1) + ". " + (simple[r.id]?.[0] || r.title) + "</p>",
+     )
+     .join("") ||
+   "Try the same checks on your own files. Then open your app on a phone and try completing its main task."
  }
- <details><summary>Coverage and technical details</summary>Snapshot ${s.revision || "unavailable"} · v1<p>Scores show weighted passes among assessed checks. Coverage includes unchecked areas. Reviews do not count as passes.</p>${Object.entries(
+ <details><summary>Scores and technical details</summary>${pct(s.coverage)} coverage · ${pct(s.score)} on assessed checks · ${s.verdict}<br>Snapshot ${s.revision || "unavailable"} · v1<p>Scores show weighted passes among assessed checks. Coverage includes unchecked areas. Reviews do not count as passes.</p>${Object.entries(
    s.domains,
  )
    .map(
@@ -131,8 +212,16 @@ async function openJob(p, id) {
    .join(
      "<br>",
    )}<hr>${s.rows.map((r) => r.area + " / " + r.title + " — " + r.status + " · " + r.reason).join("<br>")}<hr>${s.events.join("<br>")}</details></article>
- ${findings.length ? `<h2>Improvement plan · ${findings.length}</h2><div class="row"><select aria-label="Assistant" id="platform">${options(platforms)}</select><select aria-label="Prompt mode" id="mode">${options(["plan", "verify", "investigate"])}</select><select id="category" aria-label="Select group"><option value="">Select group</option>${options(["All findings", ...new Set(findings.map((r) => r.area))])}</select><button id="batch">Generate for selection</button></div>` : ""}
- ${findings.map((r) => `<article><small>${r.priority == "P1" ? "P1 · Before release" : "P2 · Improvement"} / ${r.kind} / ${r.confidence} confidence</small><h2>${r.title}</h2><p>${r.reason} ${r.impact}</p><h3>How to check</h3><p>${r.action}</p>${r.effort} effort · ${r.risk} change risk<details><summary>Source evidence</summary>${r.id} · Static v1 · ${r.path} line ${r.line} · ${r.status}</details><div class="row"><button class="primary" data-id="${r.id}">${r.status == "fail" ? "Fix" : "Investigation"} prompt</button><label><input type="checkbox" value="${r.id}"> Add to plan</label></div></article>`).join("")}`;
+ ${findings.length ? `<details><summary>Choose an AI tool or combine several items</summary><div class="row"><select aria-label="Assistant" id="platform">${options(platforms)}</select><select aria-label="Prompt mode" id="mode"><option value="plan">Plan changes</option><option value="verify">Check a fix</option><option value="investigate">Ask questions only</option></select><select id="category" aria-label="Select group"><option value="">Select group</option>${options(["All findings", ...new Set(findings.map((r) => r.area))])}</select><button id="batch">Write a message for selected items</button></div></details>` : ""}
+ ${findings
+   .map((r, i) => {
+     const [name, why, how] = simple[r.id] || [r.title, r.impact, r.action];
+     return `<article><small>${i + 1} · ${r.status === "fail" ? "Missing in the example" : "Needs a closer look"}</small><h2>${name}</h2><p>${why}</p><h3>What to do</h3><p>${how}</p><div class="row"><button class="primary" data-id="${r.id}">Show a message for my AI</button><label><input type="checkbox" value="${r.id}"> Include in a group</label></div><details><summary>Technical details</summary>${r.id} · ${r.path} line ${r.line} · ${r.kind} · ${r.confidence} confidence · ${r.effort} effort · ${r.risk} change risk<p>${r.reason}</p></details></article>`;
+   })
+   .join("")}`;
+  view.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  $("#own").onclick = myProject;
   view.insertAdjacentHTML(
     "beforeend",
     '<article><h3>Was the next step clear?</h3><button id="yes">Yes</button> <button id="no">No</button> <span id="thanks"></span><details><summary>Recent prompts</summary><div id="saved"></div></details></article>',
@@ -152,15 +241,17 @@ async function openJob(p, id) {
   $("#history").selectedIndex = index;
   $("#history").onchange = (e) =>
     openJob(p, history[e.target.selectedIndex].id);
-  $("#rescan").onclick = () => {
-    $("form").hidden = false;
-    $("#ref").value = "revised";
-    $("#ref").focus();
+  $("#rescan").onclick = async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      await launch(p, before ? "revised" : "original");
+    } finally {
+      button.disabled = false;
+    }
   };
-  $("form").onsubmit = (e) => {
-    e.preventDefault();
-    launch(p);
-  };
+  $("#short").onclick = () => launch(p, "original", 4);
+
   $("#delete").onclick = async () => {
     if (confirm("Delete all local reports and prompts for this project?")) {
       await api("/" + p.id, undefined, "DELETE");
@@ -171,7 +262,7 @@ async function openJob(p, id) {
   $("#md").onclick = () =>
     save(
       "report.md",
-      "# Fixture · " +
+      "# Sample app · " +
         title +
         "\n\n" +
         s.status +

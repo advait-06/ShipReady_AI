@@ -20,7 +20,7 @@ with sync_playwright() as pw:
             p.set_input_files("#local input[type=file]", files)
             p.click("#runLocal")
             p.wait_for_selector("#runLocal:enabled")
-            return p.inner_text("#local")
+            return p.text_content("#local")
 
         def fixture(ref):
             return [
@@ -29,13 +29,24 @@ with sync_playwright() as pw:
             ]
 
         first = check(fixture("original"))
-        assert "13 of 13" in first and "ALT · Review" in first
+        assert "17 of 20" in first and "ALT · Review" in first
         second = check(fixture("revised"))
         assert "Now present" in second and "0 to review" in second, second
 
         def file(name, data):
             return dict(name=name, mimeType="text/plain", buffer=data)
 
+        broken = b'<button></button><input><a href="/"></a><iframe></iframe><video></video><table></table>'
+        result = check([file("index.html", broken)])
+        for rule in ("BUTTON", "FIELD", "LINK", "FRAME", "CAPTION", "TABLE", "DESC"):
+            assert rule + " · Review" in result
+        fixed = b'<meta name="description" content="Notes"><button>Save</button><label>Title<input></label><a href="/">Home</a><iframe title="Map"></iframe><video><track kind="captions" src="example.vtt"></video><table><tr><th>Price</th></tr></table>'
+        result = check([file("index.html", fixed)])
+        for rule in ("BUTTON", "FIELD", "LINK", "FRAME", "CAPTION", "TABLE", "DESC"):
+            assert rule + " · Present" in result
+        with p.expect_download() as plain:
+            p.click("#summaryLocal")
+        assert "Now present" in plain.value.path().read_text()
         marker = "PRIVATE_SAMPLE_007"
         check(
             [
@@ -46,13 +57,19 @@ with sync_playwright() as pw:
                 )
             ]
         )
+        p.click("[data-review=ALT]")
+        assert "ALT" in p.input_value("textarea") and "SIZE ·" not in p.input_value(
+            "textarea"
+        )
+        p.keyboard.press("Escape")
         p.click("#reviewLocal")
         assert marker not in p.input_value("textarea")
         p.keyboard.press("Escape")
         with p.expect_download() as d:
+            p.get_by_text("All checks and technical details").click()
             p.click("#exportLocal")
         report = d.value.path().read_text()
-        assert marker not in report and len(json.loads(report)["rows"]) == 13
+        assert marker not in report and len(json.loads(report)["rows"]) == 20
         assert "valid JSON" in check([file("package.json", b"bad")])
         assert "256 KiB" in p.inner_text("#localOptions label")
         assert "nonempty" in check([file("README.md", b"x" * 262145)])

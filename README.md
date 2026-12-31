@@ -1,4 +1,4 @@
-# ShipReady AI · local fixture edition
+# ShipReady AI · browser reviews and guided demo
 
 Review the fictional Field Notes project, see why each check matters and copy a scoped improvement prompt. Compare two bundled snapshots. You can also check selected local files directly in the browser. No repository connection, URL, credentials or server upload is required.
 
@@ -15,10 +15,10 @@ SHIPREADY_MODE=fixture python -m uvicorn main:app --host 127.0.0.1 --port 8000 -
 
 Open http://127.0.0.1:8000/ and keep using the same browser and host. The only supported mode is fixture. A local session cookie lasts 24 hours. Use fictional labels. There is no password, public server mode, external service setup or payment integration. Run one worker. The database is created automatically in local.db.
 
-1. Choose Original and approve the fixture scope. Try the four-call budget for a partial result.
-2. Open source evidence, select a group or a single finding and review the generated prompt. You decide whether to copy it. Never share real customer information.
-3. Choose Re-audit and run Revised. Review what was reassessed. The fixture versions are independent examples. No code is edited by the app.
-4. Download JSON for detailed outcomes or Markdown for a summary. Delete the local project when finished.
+1. Select **Try a demo audit**. No files or choices are needed.
+2. Open **Show a message for my AI** on any example. These messages describe Field Notes only.
+3. Choose **See the improved version** to compare two prepared examples.
+4. Choose **Check my own app** to review files or a public GitHub project. Download a simple text report or open technical details for JSON.
 
 ## Verify
 
@@ -45,7 +45,7 @@ To test locally, run `python -m http.server 8080 --bind 127.0.0.1 --directory di
 
 ## Browser file review
 
-Choose up to four authorized UTF-8 files (256 KiB each), one each of index.html, package.json, tsconfig.json and README.md. Use strict JSON without comments. The browser checks 13 signals for page structure, image attributes, scripts, runtime declarations, compiler settings and setup headings. Only directly declared settings are checked. It does not run project commands, render pages or assess production readiness.
+Choose up to four authorized UTF-8 files (256 KiB each), one each of index.html, package.json, tsconfig.json and README.md. Use strict JSON without comments. The browser checks 20 signals for page structure, button names, form labels, link names, embedded frames, caption tracks, table headers, search summaries, image attributes, scripts, runtime declarations, compiler settings and setup headings. Only directly declared settings are checked. It does not run project commands, render pages or assess production readiness.
 
 Select the same project's revised files to compare with the preceding successful review. Clear before changing projects. The investigation prompt and JSON report include file digests and fixed rule descriptions. Review them before sharing. No file contents are stored in browser storage or sent to a server by this feature.
 
@@ -53,10 +53,10 @@ Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python local_e2e.py` against the 
 
 ## Direct public GitHub review
 
-Select **Public GitHub**, enter an authorized public repository URL or owner/repository, optionally enter a branch, tag or full commit and a folder up to three levels deep, confirm permission and start the review. Try advait-06/ShipReady_AI with folder fixtures/original to reproduce the seven review items in the example. Repeat on another revision of the same folder to compare. Clearing the review forgets the previous comparison.
+Select **Public GitHub**, enter an authorized public repository URL or owner/repository, optionally enter a branch, tag or full commit and a folder up to three levels deep, confirm permission and start the review. Try advait-06/ShipReady_AI with folder fixtures/original to reproduce the ten review items in the example. Repeat on another revision of the same folder to compare. Clearing the review forgets the previous comparison.
 
 The browser contacts api.github.com directly. GitHub receives your IP address and requested public references. Never enter credentials or private project details. The browser requests a commit, traverses its trees without recursion, then reads only matching regular file blobs by SHA. No installation token, model, server upload, code execution or additional AWS resources. The public API has shared rate limits. Use local files if requests are throttled.
 
-Up to nine requests per review, 30 seconds, 1 MiB per response and 4 MiB total JSON. Each decoded file must be at most 256 KiB. Links, submodules and oversized files are skipped. No archives or redirects. The same 13 browser checks apply, including strict JSON parsing. The report identifies the revision, folder, excluded files and hashes. A review covers one folder only.
+Up to nine requests per review, 30 seconds, 1 MiB per response and 4 MiB total JSON. Each decoded file must be at most 256 KiB. Links, submodules and oversized files are skipped. No archives or redirects. The same 20 browser checks apply, including strict JSON parsing. The report identifies the revision, folder, excluded files and hashes. A review covers one folder only.
 
 Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python github_e2e.py` against the static build for mocked desktop and mobile tests.

@@ -23,9 +23,10 @@ async function api(path, data, method = data ? "POST" : "GET") {
   const { profile, jobs } = project;
   if (!id) {
     if (!data)
-      return jobs.map(({ id, ref }) => ({
+      return jobs.map(({ id, ref, report }) => ({
         id,
         ref: ref === "original" ? "original" : "revised",
+        status: preview.reports[report].status,
       }));
     const jid = crypto.randomUUID();
     const context = profile.product === "Internal" ? "Internal" : "Web";
@@ -53,7 +54,7 @@ async function api(path, data, method = data ? "POST" : "GET") {
     if (!rows.length || rows.length !== data.ids.length)
       throw Error("Choose findings in this report.");
     const lines = [
-      data.platform + " · ShipReady fixture v1 · " + data.mode,
+      data.platform + " · ShipReady demo v1 · " + data.mode,
       preview.adapters[data.platform],
       "Field Notes synthetic " +
         profile.product +

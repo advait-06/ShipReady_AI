@@ -12,7 +12,89 @@ function localReview() {
     "README.md",
   ];
   let previous = [];
+  function every(selector, test) {
+    return (d) => {
+      const items = d.querySelectorAll(selector);
+      return items.length ? [...items].every(test) : null;
+    };
+  }
+  function named(el) {
+    return !!(
+      el.textContent.trim() ||
+      el.getAttribute("aria-label")?.trim() ||
+      el
+        .getAttribute("aria-labelledby")
+        ?.split(/\s+/)
+        .some((id) =>
+          el.ownerDocument.getElementById(id)?.textContent.trim(),
+        ) ||
+      el.querySelector("img[alt]")?.alt.trim()
+    );
+  }
   const rules = [
+    [
+      "BUTTON",
+      0,
+      "Make every button easy to understand",
+      "People may not know what to click. Give each button a clear action name like “Save note”.",
+      every("button", named),
+    ],
+    [
+      "FIELD",
+      0,
+      "Explain what each box is for",
+      "People using a screen reader may hear an empty box. Add a label such as “Email address” and try listening to the form.",
+      every(
+        "input:not([type=hidden],[type=submit],[type=button],[type=reset],[type=image]),select,textarea",
+        (e) =>
+          !!(
+            e.getAttribute("aria-label")?.trim() ||
+            e
+              .getAttribute("aria-labelledby")
+              ?.split(/\s+/)
+              .some((id) =>
+                e.ownerDocument.getElementById(id)?.textContent.trim(),
+              ) ||
+            Array.from(e.labels || []).some((label) => label.textContent.trim())
+          ),
+      ),
+    ],
+    [
+      "LINK",
+      0,
+      "Tell people where links go",
+      "Give each link a name that makes sense on its own. Check it with images turned off.",
+      every("a[href]", named),
+    ],
+    [
+      "FRAME",
+      0,
+      "Name embedded content",
+      "A video or map can be hard to identify. Give each embedded frame a short title.",
+      every("iframe", (e) => !!e.title.trim()),
+    ],
+    [
+      "CAPTION",
+      0,
+      "Check videos for captions",
+      "People watching without sound may miss spoken words. Check for captions and try the video on mute.",
+      every("video", (e) => !!e.querySelector('track[kind="captions"][src]')),
+    ],
+    [
+      "TABLE",
+      0,
+      "Explain the columns in tables",
+      "Give data tables clear header cells so readers can follow each row.",
+      every("table", (e) => !!e.querySelector("th")?.textContent.trim()),
+    ],
+    [
+      "DESC",
+      0,
+      "Describe the page for search results",
+      "Visitors may have to guess what your page offers. Add a short summary of what people can do here.",
+      (d) => !!d.querySelector('meta[name="description"]')?.content.trim(),
+    ],
+
     [
       "LANG",
       0,
@@ -31,7 +113,7 @@ function localReview() {
       "VIEW",
       0,
       "Fit the page to a phone",
-      "Check for a viewport setting with width=device-width.",
+      "Text may look tiny on a phone. Ask your AI to fit the page to the screen, then try reading it without zooming.",
       (d) =>
         Array.from(d.querySelectorAll('meta[name="viewport"]')).some((m) =>
           /\bwidth\s*=\s*device-width\b/i.test(m.content),
@@ -41,14 +123,14 @@ function localReview() {
       "MAIN",
       0,
       "Identify the main content",
-      "Provide a single main landmark for navigation.",
+      "Mark the main part of the page so people can skip repeated menus.",
       (d) => d.querySelectorAll('main,[role="main"]').length === 1,
     ],
     [
       "HEADING",
       0,
       "Introduce the page",
-      "Provide one clear top-level heading.",
+      "Add a clear heading that tells visitors where they are.",
       (d) =>
         d.querySelectorAll("h1").length === 1 &&
         !!d.querySelector("h1").textContent.trim(),
@@ -65,7 +147,7 @@ function localReview() {
       "SIZE",
       0,
       "Keep images from shifting the page",
-      "Check image dimensions or equivalent CSS sizing.",
+      "Reserve space for photos so nearby buttons stay put while images load.",
       (d) =>
         d.querySelector("img")
           ? [...d.querySelectorAll("img")].every(
@@ -100,14 +182,14 @@ function localReview() {
       "STRICT",
       2,
       "Check types consistently",
-      "Review strict compiler settings and inherited defaults.",
+      "Ask your AI whether the app checks for the wrong kind of data, such as words where a number belongs.",
       (d) => d.compilerOptions?.strict === true,
     ],
     [
       "RETURN",
       2,
       "Check missing return values",
-      "Review noImplicitReturns for functions that can return nothing.",
+      "Ask your AI to check what happens when an action has no result. The app should tell people what to do next.",
       (d) => d.compilerOptions?.noImplicitReturns === true,
     ],
     [
@@ -259,31 +341,30 @@ function localReview() {
         assessed.length +
         " of " +
         rows.length +
-        " signals checked · " +
+        " checks applied · " +
         issues.length +
         " to review";
-      output.innerHTML =
-        '<h3>Local results · readiness unknown</h3><p>These checks look for declarations only. Inherited settings, CSS, JavaScript-rendered content and actual behavior require manual review.</p><div class="row"><button id="exportLocal">Download report</button><button id="reviewLocal">Review investigation prompt</button></div><details open><summary>Results by file</summary>' +
-        [...issues, ...rows.filter((r) => r.status !== "Review")]
-          .map(
-            (r) =>
-              "<hr><small>" +
-              r.file +
-              " · " +
-              r.id +
-              " · " +
-              r.status +
-              (r.change ? " · " + r.change : "") +
-              "</small><h3>" +
-              r.title +
-              "</h3>" +
-              (r.status === "Review" ? "<p>" + r.why + "</p>" : ""),
-          )
-          .join("") +
-        "</details><p>Choose updated files and run again to compare the same project. Clear before switching projects.</p>";
+      output.innerHTML = `<h3>${issues.length ? "What to check first" : "No concerns in the checks that ran"}</h3>
+      <p>We read the files you chose. We didn’t open your app, so some items may already work. Check them before changing anything.</p>
+      ${issues.map((r, i) => `<hr><small>${i + 1} · ${r.change || "Check this"}</small><h3>${r.title}</h3><p>${r.why}</p><button data-review="${r.id}">Ask my AI about this</button>`).join("")}
+      <div class="row"><button id="reviewLocal">Ask my AI about all items</button><button id="summaryLocal">Save a simple report</button></div>
+      <details><summary>All checks and technical details</summary><button id="exportLocal">Download data</button>${rows.map((r) => "<hr><small>" + r.file + " · " + r.id + " · " + r.status + (r.change ? " · " + r.change : "") + "</small><p>" + r.title + "</p>").join("")}</details>
+      <p>Choose updated files and run again to compare the same project. Clear before switching projects.</p>`;
+      const details = output.querySelector("details");
+      output.querySelector("#summaryLocal").onclick = () =>
+        save(
+          "my-review.txt",
+          [
+            "ShipReady review",
+            message.textContent,
+            "Files only. Test the running app before release.",
+            ...issues.map((r, i) => i + 1 + ". " + r.title + "\n" + r.why),
+            ...rows
+              .filter((r) => r.change)
+              .map((r) => r.title + " — " + r.change),
+          ].join("\n\n"),
+        );
       if (source) {
-        output.querySelector("h3").textContent =
-          "GitHub results · readiness unknown";
         const info = document.createElement("p");
         info.textContent =
           source.project +
@@ -294,7 +375,7 @@ function localReview() {
           (source.skipped.length
             ? " · Skipped: " + source.skipped.join(" · ")
             : "");
-        output.prepend(info);
+        details.prepend(info);
         output.querySelector("p:last-child").textContent =
           "Choose another revision of the same repository and folder to compare.";
       }
@@ -309,7 +390,15 @@ function localReview() {
         );
       const promptButton = output.querySelector("#reviewLocal");
       promptButton.disabled = !issues.length;
-      promptButton.onclick = () => {
+      promptButton.onclick = () => ask(issues);
+      output
+        .querySelectorAll("[data-review]")
+        .forEach(
+          (b) =>
+            (b.onclick = () =>
+              ask(issues.filter((r) => r.id === b.dataset.review))),
+        );
+      function ask(selected) {
         const body = [
           "Investigate only. No edits. ShipReady local review v1. These source signals need confirmation. Read the repository instructions and check the current branch against these file hashes in an isolated local worktree. Consider inherited settings and existing alternatives.",
           ...(source
@@ -319,7 +408,7 @@ function localReview() {
                   ". Verify the selected folder and filenames independently.",
               ]
             : []),
-          ...issues.map(
+          ...selected.map(
             (r) =>
               r.id +
               " · " +
@@ -345,7 +434,7 @@ function localReview() {
           }
         };
         $("#download").onclick = () => save("investigate.txt", body);
-      };
+      }
     } catch (e) {
       message.textContent = controller.signal.aborted
         ? controller.signal.reason === "cancel"

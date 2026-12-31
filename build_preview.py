@@ -32,19 +32,6 @@ def build():
         + "\n"
         + app[app.index("function save(") :]
     )
-    for old, new in {
-        "LOCAL DEMO": "HOSTED PREVIEW",
-        "Try a release review": "Explore precomputed release reports",
-        "Local records expire after 24 hours.": "History stays in this browser tab for this session.",
-        "I approve local checks on this fixture only.": "I understand these reports were generated at build time.",
-        "Start audit": "Open report",
-        "New fixture audit": "Explore a fixture",
-        "Re-audit": "Compare another version",
-        "Run the revised fixture": "Open the revised fixture",
-        "Inspection budget": "Report scope",
-        "Saved locally": "Saved locally",
-    }.items():
-        app = app.replace(old, new)
     reports = {}
     for ref in ("original", "revised"):
         for context in ("Web", "Internal"):

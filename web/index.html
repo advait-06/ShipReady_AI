@@ -13,12 +13,13 @@
     <header>
       <nav>
         <strong><b>↗</b> ShipReady AI</strong
-        ><span>● &nbsp; Offline workspace</span
-        ><button id="home">Projects</button>
+        ><span>● &nbsp; Offline workspace</span><button id="home">Home</button>
       </nav>
     </header>
     <main>
-      <article id="local">
+      <div role="alert" id="error"></div>
+      <section id="view" aria-live="polite" tabindex="-1"></section>
+      <article id="local" tabindex="-1">
         <small>PROJECT REVIEW · ON THIS DEVICE</small>
         <h2>Check your own project</h2>
         <div class="row">
@@ -32,7 +33,7 @@
             reviewed. No sign-in or private repositories.
           </p>
           <label
-            >Public repository<input
+            >Paste a public GitHub link<input
               id="repository"
               placeholder="owner/repository"
               autocomplete="off"
@@ -40,15 +41,15 @@
           /></label>
           <div class="row">
             <label
-              >Branch, tag or commit<input
+              >Version (optional)<input
                 id="revision"
-                placeholder="Default branch"
+                placeholder="Latest by default"
                 maxlength="100"
             /></label>
             <label
-              >Folder<input
+              >Folder (optional)<input
                 id="folder"
-                placeholder="Repository root"
+                placeholder="For example, apps/web"
                 maxlength="302"
             /></label>
           </div>
@@ -76,15 +77,13 @@
         <p role="status"></p>
         <section></section>
       </article>
-      <div role="alert" id="error"></div>
-      <section id="view" aria-live="polite"></section>
     </main>
     <dialog>
       <form method="dialog"><button>Close</button></form>
       <h2>Review your prompt</h2>
       <p>
-        Check before sharing. Your coding assistant may ignore instructions.
-        Rescan after edits.
+        Read this first. Copy it into your AI coding tool only for the matching
+        project. Review changes before accepting them.
       </p>
       <textarea readonly aria-label="Generated prompt"></textarea
       ><button id="copy" class="primary">Copy prompt</button>

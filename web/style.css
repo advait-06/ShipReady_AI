@@ -220,3 +220,33 @@ button[aria-pressed="true"] {
 #local label {
   min-width: 0;
 }
+aside .quiet,
+aside .quiet:hover {
+  background: transparent;
+  color: white;
+  border-color: #abb8df;
+}
+aside .hint {
+  font-size: 14px;
+  margin: 18px 0 0;
+}
+aside > p {
+  max-width: 66ch;
+}
+details > .row {
+  margin-top: 12px;
+}
+#view:focus,
+#local:focus {
+  outline: none;
+}
+#local:focus {
+  box-shadow: 0 0 0 3px #5145d63b;
+}
+aside button:not(.quiet) {
+  color: #29216c;
+  background: #fff;
+}
+aside button:not(.quiet):hover {
+  background: #e0defe;
+}

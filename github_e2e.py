@@ -74,7 +74,7 @@ with sync_playwright() as pw:
         def run():
             page.click("#runGit")
             page.wait_for_selector("#runGit:enabled")
-            return page.inner_text("#local")
+            return page.text_content("#local")
 
         assert "Confirm permission" in run()
         page.check("#approved")
@@ -95,6 +95,7 @@ with sync_playwright() as pw:
         page.fill("#revision", "new")
         assert "Now present" in run()
         with page.expect_download() as d:
+            page.get_by_text("All checks and technical details").click()
             page.click("#exportLocal")
         report = json.loads(d.value.path().read_text())
         assert (
