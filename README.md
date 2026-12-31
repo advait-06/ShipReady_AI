@@ -81,3 +81,7 @@ Only activeTab and scripting permissions are requested. The measurement reads th
 The first 1,500 body elements are sampled. Contrast uses computed foreground and opaque background colors and skips unsupported colors. Gradients, opacity, images, overlays, shadow DOM, frames and dynamic states can limit results. Size checks are review prompts. Test keyboard behavior, zoom and actual touch devices separately.
 
 Run python visual_check.py after building and serving dist on port 8099. The popup export test substitutes the Chrome tab APIs. The sample and imported reports run in Chromium.
+
+## Free beta
+
+The home page routes visitors to public GitHub, local file and website checks. Sign in before checking if you want to keep basic results. My reports shows the daily allowance, report filters and a comparison tool once two summaries are ready. Choose the same project manually. No project names are stored. A newly present marker is evidence of a file change only. The beta feedback form downloads three answers for voluntary sharing. No feedback is automatically submitted. No billing or paid subscription is enabled.

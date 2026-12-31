@@ -41,3 +41,7 @@ The Amplify preview now includes direct public GitHub reads, 20 basic checks and
 ## Step 2 · Account services
 
 The hosted build now includes optional Cognito sign-in, per-account report history, daily save limits, background summary processing, expiry and deletion. See [account boundaries](../cloud/README.md). This supersedes earlier references to missing cloud history. Real customer onboarding and end-to-end email verification are not release-tested.
+
+## Step 4 · Free pilot
+
+Guided starting points, a free-plan explanation, usage dashboard, saved report comparisons and downloadable beta feedback are available. Paid subscriptions remain disabled. For a pilot, ask five nontechnical builders to run the demo, describe one problem, find a next step and compare two versions. Collect their voluntary feedback files and record how many can explain the first action unaided. This study has not been conducted.

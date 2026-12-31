@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>ShipReady AI · Local workspace</title>
     <link rel="stylesheet" href="/web/style.css" />
+    <script defer src="/web/pilot.js"></script>
     <script defer src="/web/app.js"></script>
     <script defer src="/web/github.js"></script>
     <script defer src="/web/coach.js"></script>
@@ -34,6 +35,38 @@
       </article>
       <div role="alert" id="error"></div>
       <section id="view" aria-live="polite" tabindex="-1"></section>
+      <article class="pilot">
+        <small>FREE BETA · ₹0 · NO CARD NEEDED</small>
+        <h2>Where would you like to start?</h2>
+        <div class="row">
+          <button data-start="gitTab">I have a GitHub link</button
+          ><button data-start="localTab">I have files</button
+          ><button data-start="visual">I have a website</button>
+        </div>
+        <p>
+          Pick one, run a check, then open a suggested message for your AI.
+          After you make changes, check again to see what improved.
+        </p>
+        <details>
+          <summary>What’s free and what gets saved?</summary>
+          <p>
+            Use the file checks, visual tools and on-device AI without signing
+            in. The first AI review downloads about 34 MB. Public GitHub limits
+            apply.
+          </p>
+          <p>
+            Sign in before starting if you’d like to compare results later.
+            Choose Save to my account after each file check. You get 10 saves a
+            day. Reports expire after 30 days. No paid subscription or automatic
+            renewal.
+          </p>
+          <p>
+            Only the review type and basic check results are saved with your
+            account. Download AI plans and visual reports separately. Delete
+            saved reports from My reports.
+          </p>
+        </details>
+      </article>
       <details id="visual">
         <summary>Check how your website looks on phones and computers</summary>
         <p>
@@ -143,6 +176,45 @@
         <p role="status"></p>
         <section></section>
       </article>
+      <details id="pilotFeedback">
+        <summary>Help improve the beta</summary>
+        <p>
+          Download your answers to share with the person who invited you. No
+          code or account details are included.
+        </p>
+        <label
+          >What did you try?<select>
+            <option value="">Choose one</option>
+            <option>Demo</option>
+            <option>File review</option>
+            <option>GitHub</option>
+            <option>AI review</option>
+            <option>Visual review</option>
+            <option>Saved reports</option>
+          </select></label
+        >
+        <label
+          >Did you know what to do next?<select>
+            <option value="">Choose one</option>
+            <option>Yes</option>
+            <option>Partly</option>
+            <option>No</option>
+          </select></label
+        >
+        <label
+          >What would help most?<select>
+            <option value="">Choose one</option>
+            <option>Clearer first steps</option>
+            <option>Simpler explanations</option>
+            <option>Better AI suggestions</option>
+            <option>Easier website checks</option>
+            <option>More file types</option>
+            <option>Nothing right now</option>
+          </select></label
+        >
+        <button id="feedbackSave">Download my answers</button>
+        <p role="status" id="feedbackStatus"></p>
+      </details>
     </main>
     <dialog>
       <form method="dialog"><button>Close</button></form>

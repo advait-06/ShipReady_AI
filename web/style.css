@@ -275,6 +275,43 @@ aside button:not(.quiet):hover {
   color: inherit;
   padding: 0;
 }
-.sampleFrame {position:fixed;left:-9999px;top:0;border:0;visibility:visible;pointer-events:none}
-#visualResults article{background:#f5f7fb}
-#visualResults h4{margin-bottom:4px}
+.sampleFrame {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  border: 0;
+  visibility: visible;
+  pointer-events: none;
+}
+#visualResults article {
+  background: #f5f7fb;
+}
+#visualResults h4 {
+  margin-bottom: 4px;
+}
+.pilot {
+  background: #eef5f5;
+  padding: clamp(16px, 3vw, 30px);
+  border-radius: 16px;
+  margin: 20px 0;
+}
+.pilot .row {
+  margin: 14px 0;
+}
+.pilot progress {
+  display: block;
+  width: 100%;
+  accent-color: #14655e;
+  margin: 12px 0;
+}
+.pilot label {
+  min-width: 0;
+  max-width: 100%;
+}
+.pilot select {
+  width: 100%;
+}
+#pilotFeedback select {
+  display: block;
+  width: 100%;
+}

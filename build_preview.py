@@ -40,6 +40,7 @@ def build():
     )
     (dest / "index.html").write_text(html)
     extras = [
+        "web/pilot.js",
         "web/measure.js",
         "web/visual.js",
         "web/inference.js",

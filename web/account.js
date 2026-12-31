@@ -138,6 +138,7 @@ function reportsAccount(config) {
         new Date(until * 1000).toLocaleString() +
         ". Reports expire after 30 days.",
     );
+    pilotDashboard(list, items, labels, used, limit);
     if (!items.length)
       node(
         "p",
