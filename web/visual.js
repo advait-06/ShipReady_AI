@@ -1,3 +1,4 @@
+let layoutAdvice;
 (() => {
   const checks = {
     overflow: [
@@ -49,6 +50,7 @@
       "Set the language on the page so pronunciation matches the text.",
     ],
   };
+  layoutAdvice = checks;
   const out = document.querySelector("#visualResults");
   function valid(r) {
     const n = (v) => Number.isSafeInteger(v) && v >= 0 && v <= 100000000;
@@ -147,3 +149,70 @@
   };
   document.querySelector("#clearViews").onclick = () => out.replaceChildren();
 })();
+
+// Render only static markup. Never mount repository nodes in the app document.
+async function previewRepository(doc) {
+  const skipped = {
+    note: "We couldn’t preview a screen. If this project needs a build or JavaScript, use the website check on your running app.",
+    findings: [],
+  };
+  if (!doc || doc.querySelectorAll("*").length > 1500) return skipped;
+  const frame = document.createElement("iframe");
+  frame.setAttribute("sandbox", "allow-same-origin");
+  frame.setAttribute("aria-hidden", "true");
+  frame.inert = true;
+  frame.style.cssText = "position:fixed;left:-5000px;top:0;visibility:hidden;border:none;max-width:none";
+  try {
+    const ready = new Promise((resolve) => (frame.onload = resolve));
+    frame.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><body></body>`;
+    document.body.append(frame);
+    await ready;
+    const page = frame.contentDocument;
+    function copy(node, parent) {
+      if (node.nodeType === 3) return parent.append(node.data);
+      if (node.nodeType !== 1 || node.namespaceURI !== "http://www.w3.org/1999/xhtml") return;
+      if (/^(script|link|base|iframe|object|embed|noscript|template|audio|video|source|track|portal|applet)$/.test(node.localName)) return;
+      if (node.matches("meta") && node.name !== "viewport") return;
+      if (node.matches("style")) {
+        const sheet = new frame.contentWindow.CSSStyleSheet({ media: node.media });
+        sheet.replaceSync(node.textContent);
+        page.adoptedStyleSheets.push(sheet);
+        return;
+      }
+      const el = page.createElement(node.localName);
+      if (node.hasAttribute("style")) el.style.cssText = node.getAttribute("style");
+      for (const attr of node.attributes) {
+        if (/^(class|id|lang|dir|role|alt|title|width|height|hidden|disabled|tabindex|type|for|placeholder|name|content|aria-[\w-]+)$/.test(attr.name))
+          el.setAttribute(attr.name, attr.value);
+      }
+      if (node.matches("a[href]")) el.setAttribute("href", "#");
+      parent.append(el);
+      for (const child of node.childNodes) copy(child, el);
+    }
+    page.documentElement.remove();
+    copy(doc.documentElement, page);
+    const hits = new Map();
+    for (const [device, width, height] of [["Phone",375,812],["Desktop",1280,800]]) {
+      frame.style.width = width + "px";
+      frame.style.height = height + "px";
+      const result = measurePage(page);
+      if (!page.body.innerText.trim() && !page.body.querySelector("input,button,textarea,select")) return skipped;
+      for (const id of ["overflow","clip","small","tap","contrast","order"]) {
+        if (!result.counts[id]) continue;
+        if (!hits.has(id)) hits.set(id, []);
+        hits.get(id).push(device);
+      }
+    }
+    return {
+      note: "We tried the HTML layout on a phone (375 px) and desktop (1280 px). Only styles inside the HTML were included. Images, separate stylesheets, scripts and live actions weren’t tested.",
+      findings: Array.from(hits, ([id, devices]) => ({
+        file: "index.html", id: "LAYOUT_" + id, title: devices.join(" + ") + " · " + layoutAdvice[id][0],
+        why: layoutAdvice[id][1], status: "Review", change: "",
+      })),
+    };
+  } catch {
+    return skipped;
+  } finally {
+    frame.remove();
+  }
+}

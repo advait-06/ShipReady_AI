@@ -24,7 +24,8 @@ with sync_playwright() as pw:
             assert req.method == "GET" and "authorization" not in req.headers
             path = req.url.split("/demo/")[1]
             data = (
-                b"<img src='/not-requested'>PRIVATE_EXAMPLE"
+                b"<style>main{width:750px}</style><main>PRIVATE_EXAMPLE</main>"
+                b"<img src='/not-requested'><script>parent.didRun=true</script>"
                 if state == "original"
                 else b"<img alt='text'>"
             )
@@ -37,14 +38,16 @@ with sync_playwright() as pw:
                 return
             if path.startswith("commits/"):
                 result = dict(sha=sha, commit=dict(tree=dict(sha="1" * 40)))
-            elif path == "git/trees/" + "1" * 40:
+            elif path == "git/trees/" + "1" * 40 and not quick:
                 result = dict(
                     sha="1" * 40,
                     tree=[dict(path="web", mode="040000", type="tree", sha="2" * 40)],
                 )
-            elif path == "git/trees/" + "2" * 40:
+            elif path == "git/trees/" + "2" * 40 or (
+                quick and path == "git/trees/" + "1" * 40
+            ):
                 result = dict(
-                    sha="2" * 40,
+                    sha=("1" if quick else "2") * 40,
                     truncated=state == "truncated",
                     tree=[
                         dict(
@@ -91,6 +94,16 @@ with sync_playwright() as pw:
             page.wait_for_selector("#runGit:enabled")
             return page.text_content("#local")
 
+        quick = True
+        page.click("#home")
+        page.fill("#quickLink", "https://github.com/test/demo")
+        page.check("#quickPermission")
+        page.click("#quickReview .primary")
+        page.wait_for_selector("#runGit:enabled")
+        assert page.is_visible("[data-review=LAYOUT_overflow]")
+        quick = False
+        requests.clear()
+        page.uncheck("#approved")
         assert "Confirm permission" in run()
         page.check("#approved")
         page.fill("#repository", "test/demo")
@@ -103,7 +116,10 @@ with sync_playwright() as pw:
             and "unsupported type" in first
             and len(requests) == 6
         ), first
+        assert "Phone · The page scrolls sideways" in first, first
+        assert not page.evaluate("window.didRun")
         page.click("#reviewLocal")
+        assert "LAYOUT_overflow" in page.input_value("textarea")
         assert "PRIVATE_EXAMPLE" not in page.input_value("textarea")
         page.keyboard.press("Escape")
         state = "new"

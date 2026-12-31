@@ -169,3 +169,14 @@ document.querySelector("#feedbackSave").onclick = () => {
   msg.textContent =
     "Your feedback file is ready. Share it with the person who invited you. Nothing was sent automatically.";
 };
+
+document.querySelector("#quickReview").onsubmit = (event) => {
+  event.preventDefault();
+  const link = document.querySelector("#quickLink").value.trim();
+  if (document.querySelector("#runGit").disabled) return;
+  navigateCheck("gitTab");
+  document.querySelector("#clearLocal").click();
+  document.querySelector("#repository").value = link;
+  document.querySelector("#approved").checked = document.querySelector("#quickPermission").checked;
+  document.querySelector("#runGit").click();
+};

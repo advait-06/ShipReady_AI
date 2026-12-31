@@ -369,11 +369,12 @@ function localReview() {
               : "";
         return { id, file: supported[index], title, why, status, change };
       });
+      const preview = remote ? await previewRepository(docs.get(0)) : null;
       controller.signal.throwIfAborted();
       lastKey = key;
       lastRevision = source?.revision || "";
       previous = rows;
-      const issues = rows.filter((r) => r.status === "Review");
+      const issues = [...(preview?.findings || []), ...rows.filter((r) => r.status === "Review")];
       const assessed = rows.filter((r) =>
         ["Review", "Present"].includes(r.status),
       );
@@ -381,13 +382,14 @@ function localReview() {
         assessed.length +
         " of " +
         rows.length +
-        " checks applied · " +
+        " file checks applied · " +
         issues.length +
         " to review";
-      output.innerHTML = `<h3>${!assessed.length ? "No basic checks apply to these files" : issues.length ? "What to check first" : "No concerns in the checks that ran"}</h3>
-      <p>We read the files you chose. We didn’t open your app, so some items may already work. Check them before changing anything.</p>
-      ${issues.map((r, i) => `<hr><small>${i + 1} · ${r.change || "Check this"}</small><h3>${r.title}</h3><p>${r.why}</p><button data-review="${r.id}">Write a message for my coding tool</button>`).join("")}
-      <div class="row"><button id="reviewLocal">Write one message for all items</button><button id="summaryLocal">Save a simple report</button></div>
+      output.innerHTML = `<h3>${!assessed.length && !issues.length ? "No basic checks apply to these files" : issues.length ? "What to check first" : "No concerns in the checks that ran"}</h3>
+      <p>${preview?.note || "We checked your files. Try the running app to confirm these suggestions."}</p>
+      <div class="row"><button class="primary" id="reviewLocal">Get a prompt for all improvements</button><button id="summaryLocal">Save a simple report</button></div>
+      ${issues.map((r, i) => `<hr><small>${i + 1} · ${r.change || "Check this"}</small><h3>${r.title}</h3><p>${r.why}</p><button data-review="${r.id}">Get a prompt for this</button>`).join("")}
+      ${remote ? "<h3>Before you launch</h3><p>Security needs a separate review. Confirm that private keys stay on the server, each person can only access their own data, and backups work. We didn’t test these protections.</p>" : ""}
       <details><summary>All checks and technical details</summary><button id="exportLocal">Download data</button>${rows.map((r) => "<hr><small>" + r.file + " · " + r.id + " · " + r.status + (r.change ? " · " + r.change : "") + "</small><p>" + r.title + "</p>").join("")}</details>
       <p>Choose updated files and run again to compare the same project. Clear before switching projects.</p>`;
       const details = output.querySelector("details");
@@ -397,7 +399,7 @@ function localReview() {
           [
             "ShipReady review",
             message.textContent,
-            "Files only. Test the running app before release.",
+            preview?.note || "Files only. Test the running app before release.",
             ...issues.map((r, i) => i + 1 + ". " + r.title + "\n" + r.why),
             ...rows
               .filter((r) => r.change)
@@ -423,7 +425,7 @@ function localReview() {
         save(
           "local-report.json",
           JSON.stringify(
-            { version: 1, source, compare, hashes, rows },
+            { version: 1, source, compare, hashes, rows, preview },
             null,
             2,
           ),
@@ -439,7 +441,7 @@ function localReview() {
       dispose = reviewCoach(output, texts, hashes, source, issues, example);
       output.scrollIntoView({ block: "start" });
       const promptButton = output.querySelector("#reviewLocal");
-      promptButton.disabled = !issues.length;
+      promptButton.hidden = !issues.length;
       promptButton.onclick = () => ask(issues);
       output
         .querySelectorAll("[data-review]")

@@ -37,11 +37,15 @@
       <section id="view" aria-live="polite" tabindex="-1"></section>
       <button id="backStart" hidden>← Choose another check</button>
       <section id="welcome">
-        <h1>What would you like to check?</h1>
-        <p>
-          ShipReady helps you spot things that might confuse visitors. Nothing
-          on your site gets changed.
-        </p>
+        <h1>What should I fix before I launch?</h1>
+        <p>Paste your public GitHub link. We’ll check selected files, try a phone and desktop preview, and suggest improvements.</p>
+        <form id="quickReview">
+          <label>GitHub project link<input id="quickLink" required maxlength="180" placeholder="https://github.com/your-name/your-app" /></label>
+          <label><input type="checkbox" required id="quickPermission" /> I have permission to check this public project.</label>
+          <button class="primary" type="submit">Check my project →</button>
+          <button type="button" data-start="gitTab">Choose a folder or version</button>
+        </form>
+        <h2>Other ways to check</h2>
         <div class="paths">
           <button data-start="visual">
             <span>Website</span
@@ -54,13 +58,6 @@
             <span>Files</span><strong>What did I miss?</strong>Choose
             files from your computer to check things like missing labels and
             image descriptions.<em>Choose files →</em>
-          </button>
-          <button data-start="gitTab">
-            <span>GitHub</span
-            ><strong>Is my project set up?</strong>Paste a public GitHub link.
-            We’ll read selected files and explain what to double-check.<em
-              >Use a GitHub link →</em
-            >
           </button>
         </div>
         <article class="guide">

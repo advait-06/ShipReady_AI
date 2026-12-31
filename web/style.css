@@ -338,7 +338,7 @@ main > * {
 }
 .paths {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
   margin: 24px 0;
 }
@@ -431,3 +431,11 @@ main > * {
 #backStart {
   order: -1;
 }
+#quickReview {
+  background: white;
+  border: 1px solid #dce2eb;
+  border-radius: 18px;
+  padding: 22px;
+  margin: 20px 0 32px;
+}
+#quickReview button { margin-top: 6px; }
