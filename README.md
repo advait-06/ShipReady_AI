@@ -71,3 +71,13 @@ Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python github_e2e.py` against the
 ## Step 2 · Optional hosted accounts
 
 The Amplify preview now includes **Sign in** and **My reports**. Save up to 10 check summaries each day and reopen them for 30 days. Source files and AI messages stay out of report storage. The optional account dashboard uses a separate AWS stack. The Python development server continues to work without AWS credentials. See [account setup, limits and tests](cloud/README.md).
+
+## Step 3 · Visual checks
+
+Open **Check how your website looks on phones and computers**. The sample measures a fixed example at 375, 768 and 1280 CSS pixels. To check a public HTTPS page you control, download the Chrome extension from the hosted build, unzip it and load the folder through Developer mode at chrome://extensions. Click the extension on the open page and save the result. Repeat after resizing. Import up to three result files together. Use the same page for meaningful comparisons. The extension is distributed as an unpacked developer preview.
+
+Only activeTab and scripting permissions are requested. The measurement reads the current top-level document. It does not click, submit, navigate, store page text or capture a screenshot. Reports carry counts, dimensions and observation time only. They cannot prove page identity, deployed version or compliance. No arbitrary URL service is enabled.
+
+The first 1,500 body elements are sampled. Contrast uses computed foreground and opaque background colors and skips unsupported colors. Gradients, opacity, images, overlays, shadow DOM, frames and dynamic states can limit results. Size checks are review prompts. Test keyboard behavior, zoom and actual touch devices separately.
+
+Run python visual_check.py after building and serving dist on port 8099. The popup export test substitutes the Chrome tab APIs. The sample and imported reports run in Chromium.

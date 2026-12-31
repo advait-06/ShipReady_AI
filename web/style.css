@@ -275,3 +275,6 @@ aside button:not(.quiet):hover {
   color: inherit;
   padding: 0;
 }
+.sampleFrame {position:fixed;left:-9999px;top:0;border:0;visibility:visible;pointer-events:none}
+#visualResults article{background:#f5f7fb}
+#visualResults h4{margin-bottom:4px}

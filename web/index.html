@@ -10,6 +10,8 @@
     <script defer src="/web/github.js"></script>
     <script defer src="/web/coach.js"></script>
     <script defer src="/web/local.js"></script>
+    <script defer src="/web/measure.js"></script>
+    <script defer src="/web/visual.js"></script>
   </head>
   <body>
     <header>
@@ -32,6 +34,49 @@
       </article>
       <div role="alert" id="error"></div>
       <section id="view" aria-live="polite" tabindex="-1"></section>
+      <details id="visual">
+        <summary>Check how your website looks on phones and computers</summary>
+        <p>
+          Spot text that’s hard to read, small buttons and pages that scroll
+          sideways. Try the sample at three widths or check your own open page.
+        </p>
+        <button id="visualDemo">Try the sample page</button>
+        <h3>Check your live website</h3>
+        <ol>
+          <li>
+            <a href="/shipready-check.zip" download
+              >Download the Chrome extension</a
+            >
+            on a computer and unzip it.
+          </li>
+          <li>
+            Open chrome://extensions, turn on Developer mode, choose Load
+            unpacked and select the unzipped folder.
+          </li>
+          <li>
+            Open an authorized public HTTPS page. Click the extension, check the
+            view and save the results. Resize your window or use Chrome’s phone
+            preview and repeat.
+          </li>
+          <li>
+            Choose up to three saved results below to compare them. Measurements
+            stay in this tab.
+          </li>
+        </ol>
+        <label
+          >Choose saved results<input
+            type="file"
+            id="importViews"
+            multiple
+            accept=".json" /></label
+        ><button id="clearViews">Clear results</button>
+        <p>
+          Static measurements only. Gradients, overlays, hidden states and
+          interactive behavior need manual review. No accessibility
+          certification.
+        </p>
+        <section id="visualResults" aria-live="polite"></section>
+      </details>
       <article id="local" tabindex="-1">
         <small>PROJECT REVIEW · ON THIS DEVICE</small>
         <h2>Check your own project</h2>

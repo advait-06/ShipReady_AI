@@ -21,7 +21,7 @@ def build():
     )
     html = html.replace(
         "<head>",
-        """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; base-uri 'none'; form-action 'none'">""",
+        """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com; worker-src 'self'; frame-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; base-uri 'none'; form-action 'none'">""",
     )
     cloud = json.loads(Path("cloud/config.json").read_text())
     html = html.replace(
@@ -40,6 +40,8 @@ def build():
     )
     (dest / "index.html").write_text(html)
     extras = [
+        "web/measure.js",
+        "web/visual.js",
         "web/inference.js",
         "web/coach.js",
         *["web/model/" + name for name in model_assets.ASSETS],
@@ -71,9 +73,16 @@ def build():
     )
     import zipfile
 
+    with zipfile.ZipFile(
+        dest / "shipready-check.zip", "w", zipfile.ZIP_DEFLATED
+    ) as package:
+        for name in ["manifest.json", "popup.html", "popup.js"]:
+            package.write(Path("extension") / name, name)
+        package.write("web/measure.js", "measure.js")
     with zipfile.ZipFile("amplify-preview.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for name in (
             *extras,
+            "shipready-check.zip",
             "web/account.js",
             "index.html",
             "web/style.css",

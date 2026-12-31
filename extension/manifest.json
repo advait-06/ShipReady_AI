@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "ShipReady · Check this page",
+  "version": "1.0.0",
+  "description": "Measure the active page on request. Only anonymous counts are exported.",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_popup": "popup.html" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  }
+}
