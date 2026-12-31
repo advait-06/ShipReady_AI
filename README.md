@@ -4,9 +4,7 @@ Review the fictional Field Notes project, see why each check matters and copy a 
 
 ## Try the on-device AI review
 
-Select **Check my own app** and choose **Try a sample booking app**, or start a file review. Click **Run AI review** after checking the scope. Optionally describe one customer goal in English. The first run fetches about 34 MB of assets from this site. No model account or API key is needed. Select another task if the suggestion is off. Save the plan or review a message before copying it to a coding assistant.
-
-MiniLM compares descriptions with six supported journeys and ranks steps. Rules then check wording in the selected files and distinguish documentation from app files. This is a task-specific semantic model with curated advice. It does not generate free-form answers or operate a live site. See [model and evidence limits](docs/AI_REVIEW.md).
+Check a GitHub project, choose local files or try the booking example. Ask a question in your own words. MiniLM searches selected project content on your device (about 34 MB on first use). Browsers with the built-in LanguageModel API can generate English answers using the results. A separate download of several GB may be needed. Other browsers show matching passages and an optional prompt. See [model and evidence limits](docs/AI_REVIEW.md).
 
 ## Run locally
 

@@ -432,7 +432,7 @@ function localReview() {
         );
       if (example)
         message.textContent =
-          "Sample salon app · No personal files used. Select Run AI review below.";
+          "Sample salon app · No personal files used. Ask a question below.";
       window.offerSave?.(
         output,
         example ? "sample" : remote ? "github" : "local",
