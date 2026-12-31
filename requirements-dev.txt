@@ -1,0 +1,4 @@
+-r requirements.txt
+httpx2==2.18.4
+playwright==1.62.0
+ruff==0.14.10
