@@ -2,3 +2,6 @@
 __pycache__
 .venv
 .ruff_cache
+
+dist/
+amplify-preview.zip

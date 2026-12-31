@@ -1,3 +1,4 @@
+import os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
@@ -11,7 +12,7 @@ with sync_playwright() as pw:
         )
         p.set_default_timeout(5000)
         p.on("pageerror", lambda e: print(e))
-        p.goto("http://127.0.0.1:8000/")
+        p.goto(os.getenv("SHIPREADY_TEST_URL", "http://127.0.0.1:8000/"))
         p.check("form input[type=checkbox]")
         p.click(".primary")
         p.click("[data-id=ALT]")

@@ -35,3 +35,9 @@ python e2e.py
 The browser test is only for this trusted local UI. It runs Chromium without its sandbox in the isolated development environment. Never point it at other sites.
 
 [Sample report](docs/sample.md) · [Machine-readable outcomes](docs/sample.json) · [Implementation and remaining gates](docs/IMPLEMENTATION_STATUS.md) · [Design](docs/design.md)
+
+## Amplify Hosting preview
+
+Run `python build_preview.py` with the local dependencies installed to generate `amplify-preview.zip`. This manual deployment package includes only HTML, CSS and JavaScript. Reports for the two synthetic versions, two scopes and two applicability settings are computed during packaging. Browser session storage holds project history, saved prompts and feedback. No FastAPI endpoint, database, credentials or user records are shipped. This preview cannot run new audits. Regenerate and redeploy after fixture or code changes. Git pushes alone do not refresh a manual deployment.
+
+To test locally, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist` then `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python e2e.py` in another terminal.
