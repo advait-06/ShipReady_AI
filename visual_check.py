@@ -9,7 +9,7 @@ with sync_playwright() as pw:
         p.set_default_timeout(15000)
         p.on("pageerror", lambda e: print(e))
         p.goto(os.getenv("SHIPREADY_TEST_URL", "http://127.0.0.1:8099"))
-        p.click("#visual summary")
+        p.click('[data-start="visual"]')
         p.click("#visualDemo")
         p.wait_for_selector("#visualResults article")
         t = p.inner_text("#visualResults")

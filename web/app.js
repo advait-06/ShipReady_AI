@@ -33,8 +33,7 @@ function save(name, body) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function myProject() {
-  $("#local").focus();
-  $("#local").scrollIntoView({ block: "start" });
+  navigateCheck("home");
 }
 async function launch(p, ref = "original", budget = 20) {
   const history = await api("/" + p.id + "/jobs");
@@ -110,13 +109,15 @@ async function home() {
   view.innerHTML = "Loading workspace…";
   const projects = await api("");
   if (g != generation) return;
-  view.innerHTML = `<aside><small>NEW TO SHIPREADY?</small><h1>See what to fix first.</h1><p>Try a demo with Field Notes, a made-up journal app. See a problem, get a message for your AI coding tool, then see what changed in the improved version.</p><div class="row"><button id="tryDemo">Try a demo audit →</button><button class="quiet" id="own">Check my own app</button></div><p class="hint">No sign-up or files needed for the demo. Your app stays unchanged.</p></aside>
+  view.innerHTML = `<aside class="intro"><div><small>FIRST TIME HERE?</small><h2>See a sample report</h2><p>See what needs fixing in a journal app and compare it with the improved version. No files or sign-in needed.</p></div><button id="tryDemo">Show me an example →</button></aside>
  ${projects.length ? '<details><summary>Past demos</summary><div class="row" id="recent"></div></details>' : ""}`;
-  $("#own").onclick = myProject;
   for (const [i, p] of projects.entries()) {
     const btn = document.createElement("button");
     btn.textContent = p.name + " · " + (projects.length - i);
-    btn.onclick = () => openJob(p);
+    btn.onclick = () => {
+      navigateCheck("demo");
+      openJob(p);
+    };
     $("#recent").append(btn);
   }
   $("#tryDemo").onclick = async (e) => {
@@ -135,14 +136,15 @@ async function home() {
         preserve: "Note history",
       };
       if (!p.id) p.id = await api("", p);
+      navigateCheck("demo");
       await launch(p);
     } finally {
       button.disabled = false;
-      button.textContent = "Try a demo audit →";
+      button.textContent = "Show me an example →";
     }
   };
 }
-$("#home").onclick = home;
+$("#home").onclick = myProject;
 const pct = (n) => (n == null ? "Unassessed" : Math.round(n) + "%");
 async function openJob(p, id) {
   const g = ++generation,
@@ -255,7 +257,7 @@ async function openJob(p, id) {
   $("#delete").onclick = async () => {
     if (confirm("Delete all local reports and prompts for this project?")) {
       await api("/" + p.id, undefined, "DELETE");
-      home();
+      navigateCheck("home");
     }
   };
   $("#json").onclick = () => save("report.json", JSON.stringify(s, null, 2));
@@ -308,7 +310,7 @@ async function openJob(p, id) {
       mode: $("#mode").value,
     });
     $("textarea").value = body;
-    $("#copy").textContent = "Copy prompt";
+    $("#copy").textContent = "Copy message";
     dialog.showModal();
     $("#copy").onclick = async () => {
       try {

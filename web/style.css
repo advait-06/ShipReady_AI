@@ -315,3 +315,119 @@ aside button:not(.quiet):hover {
   display: block;
   width: 100%;
 }
+[hidden] {
+  display: none !important;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+main > * {
+  min-width: 0;
+}
+#welcome {
+  order: -1;
+}
+#historyPanel {
+  order: -2;
+}
+#welcome h1 {
+  font-size: clamp(31px, 4vw, 46px);
+  max-width: 850px;
+}
+.paths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+.paths button {
+  padding: 24px;
+  text-align: left;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-weight: 400;
+  color: #435373;
+  border-radius: 18px;
+}
+.paths strong {
+  color: #192844;
+  font-size: 21px;
+  line-height: 1.22;
+}
+.paths span,
+.paths em {
+  color: #5145d6;
+  font-style: normal;
+  font-weight: 650;
+}
+.paths em {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.guide {
+  background: #e8f5f1;
+  border: none;
+  margin: 0;
+}
+.guide p {
+  max-width: 78ch;
+  color: #324958;
+}
+.guide button {
+  background: #14655e;
+  color: white;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 26px;
+}
+.intro button {
+  flex-shrink: 0;
+}
+.intro p,
+.intro h2,
+.intro small {
+  margin-bottom: 6px;
+}
+#backStart {
+  align-self: flex-start;
+}
+#visual summary {
+  font-size: 21px;
+}
+#localOptions details {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  .paths {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .paths button {
+    padding: 16px;
+    gap: 5px;
+  }
+  .intro {
+    display: block;
+  }
+  .intro button {
+    margin-top: 14px;
+  }
+  .paths em {
+    padding: 0;
+  }
+  .paths span {
+    font-size: 14px;
+  }
+}
+
+#backStart {
+  order: -1;
+}

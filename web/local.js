@@ -309,7 +309,7 @@ function localReview() {
         );
         if (idx < 0 || docs.has(idx) || !file.size || file.size > 262144)
           throw Error(
-            "Use each listed filename once. Each file must be nonempty and at most 256 KiB.",
+            "Use each listed filename once. Each file must be nonempty and at most 256 KB.",
           );
         const bytes = await file.arrayBuffer();
         let raw;
@@ -386,8 +386,8 @@ function localReview() {
         " to review";
       output.innerHTML = `<h3>${!assessed.length ? "No basic checks apply to these files" : issues.length ? "What to check first" : "No concerns in the checks that ran"}</h3>
       <p>We read the files you chose. We didn’t open your app, so some items may already work. Check them before changing anything.</p>
-      ${issues.map((r, i) => `<hr><small>${i + 1} · ${r.change || "Check this"}</small><h3>${r.title}</h3><p>${r.why}</p><button data-review="${r.id}">Ask my AI about this</button>`).join("")}
-      <div class="row"><button id="reviewLocal">Ask my AI about all items</button><button id="summaryLocal">Save a simple report</button></div>
+      ${issues.map((r, i) => `<hr><small>${i + 1} · ${r.change || "Check this"}</small><h3>${r.title}</h3><p>${r.why}</p><button data-review="${r.id}">Write a message for my coding tool</button>`).join("")}
+      <div class="row"><button id="reviewLocal">Write one message for all items</button><button id="summaryLocal">Save a simple report</button></div>
       <details><summary>All checks and technical details</summary><button id="exportLocal">Download data</button>${rows.map((r) => "<hr><small>" + r.file + " · " + r.id + " · " + r.status + (r.change ? " · " + r.change : "") + "</small><p>" + r.title + "</p>").join("")}</details>
       <p>Choose updated files and run again to compare the same project. Clear before switching projects.</p>`;
       const details = output.querySelector("details");
@@ -473,7 +473,7 @@ function localReview() {
           "Preserve UX, records, IDs, APIs, workflows and access controls. Never deploy, expose secrets, touch production or customer data, upgrade or migrate. Report evidence and unknowns in plain language, propose minimal changes, positive, negative and edge tests with synthetic data and rollback. Request approval before changes. Report only checks actually run.",
         ].join("\n\n");
         $("textarea").value = body;
-        $("#copy").textContent = "Copy prompt";
+        $("#copy").textContent = "Copy message";
         dialog.showModal();
         $("#copy").onclick = async () => {
           try {

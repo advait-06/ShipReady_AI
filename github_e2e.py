@@ -11,7 +11,8 @@ with sync_playwright() as pw:
         page = b.new_page(viewport={"width": width, "height": 850})
         page.set_default_timeout(10000)
         page.goto(os.getenv("SHIPREADY_TEST_URL", "http://127.0.0.1:8094"))
-        page.click("#gitTab")
+        page.click('[data-start="gitTab"]')
+        page.get_by_text("Choose a specific version or folder").click()
         requests = []
         pending = []
         state = "original"

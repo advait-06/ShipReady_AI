@@ -107,16 +107,47 @@ function pilotDashboard(list, items, labels, used, limit) {
     result.append(download);
   };
 }
-document.querySelectorAll("[data-start]").forEach(
-  (btn) =>
-    (btn.onclick = () => {
-      const target = document.getElementById(btn.dataset.start);
-      if (target.tagName === "DETAILS") target.open = true;
-      else if (target.getAttribute("aria-pressed") !== "true") target.click();
-      target.scrollIntoView({ block: "center" });
-      target.focus({ preventScroll: true });
-    }),
-);
+function navigateCheck(route, push = true) {
+  const by = (id) => document.getElementById(id);
+  const start = route === "home",
+    file = route === "localTab" || route === "gitTab" || route === "sample";
+  if (push)
+    history.pushState({ route }, "", start ? location.pathname : "#" + route);
+  by("welcome").hidden = !start;
+  by("view").hidden = !start && route !== "demo";
+  by("backStart").hidden = start;
+  by("visual").hidden = route !== "visual";
+  by("visual").open = route === "visual";
+  by("local").hidden = !file;
+  by("historyPanel").hidden = true;
+  if (start) home();
+  if (file) {
+    const target = by(route === "gitTab" ? "gitTab" : "localTab");
+    if (target.getAttribute("aria-pressed") !== "true") target.click();
+    by("reviewTitle").textContent =
+      route === "gitTab"
+        ? "Check a public GitHub project"
+        : route === "sample"
+          ? "Try the booking example"
+          : "Check files from your computer";
+    if (route === "sample") by("tryCoach").click();
+  }
+  window.scrollTo(0, 0);
+  by(start ? "home" : "backStart").focus({ preventScroll: true });
+}
+document
+  .querySelectorAll("[data-start]")
+  .forEach((btn) => (btn.onclick = () => navigateCheck(btn.dataset.start)));
+document.querySelector("#backStart").onclick = () => navigateCheck("home");
+document.querySelector("#aiExample").onclick = () => navigateCheck("sample");
+window.addEventListener("popstate", (e) => {
+  const route = e.state?.route || "home";
+  if (route === "demo") {
+    navigateCheck("home", false);
+    return;
+  }
+  navigateCheck(route, false);
+});
 document.querySelector("#feedbackSave").onclick = () => {
   const choices = [...document.querySelectorAll("#pilotFeedback select")].map(
     (el) => el.value,

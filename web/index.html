@@ -17,8 +17,8 @@
   <body>
     <header>
       <nav>
-        <strong><b>↗</b> ShipReady AI</strong
-        ><span>● &nbsp; Offline workspace</span><button id="home">Home</button
+        <strong><b>↗</b> ShipReady AI</strong><span>Free beta</span
+        ><button id="home">Home</button
         ><button id="account" hidden>Sign in</button>
       </nav>
     </header>
@@ -35,18 +35,47 @@
       </article>
       <div role="alert" id="error"></div>
       <section id="view" aria-live="polite" tabindex="-1"></section>
-      <article class="pilot">
-        <small>FREE BETA · ₹0 · NO CARD NEEDED</small>
-        <h2>Where would you like to start?</h2>
-        <div class="row">
-          <button data-start="gitTab">I have a GitHub link</button
-          ><button data-start="localTab">I have files</button
-          ><button data-start="visual">I have a website</button>
-        </div>
+      <button id="backStart" hidden>← Choose another check</button>
+      <section id="welcome">
+        <h1>What would you like to check?</h1>
         <p>
-          Pick one, run a check, then open a suggested message for your AI.
-          After you make changes, check again to see what improved.
+          ShipReady helps you spot things that might confuse visitors. Nothing
+          on your site gets changed.
         </p>
+        <div class="paths">
+          <button data-start="visual">
+            <span>Website</span
+            ><strong>Does my page look right?</strong>Use our Chrome extension to find tiny buttons,
+            hard-to-read text and pages that don’t fit a phone.<em
+              >Check a page →</em
+            >
+          </button>
+          <button data-start="localTab">
+            <span>Files</span><strong>What did I miss?</strong>Choose
+            files from your computer to check things like missing labels and
+            image descriptions.<em>Choose files →</em>
+          </button>
+          <button data-start="gitTab">
+            <span>GitHub</span
+            ><strong>Is my project set up?</strong>Paste a public GitHub link.
+            We’ll read selected files and explain what to double-check.<em
+              >Use a GitHub link →</em
+            >
+          </button>
+        </div>
+        <article class="guide">
+          <small>HOW THE AI HELPS</small>
+          <h2>Could someone finish a task?</h2>
+          <p>
+            Imagine a customer wants to book a haircut. Your app says “Book
+            now”, but will they know the booking went through?
+          </p>
+          <p>
+            Our AI looks for clues in your files and suggests steps to test. It
+            can’t click through your app. You decide what needs fixing.
+          </p>
+          <button id="aiExample">Try AI with a sample app</button>
+        </article>
         <details>
           <summary>What’s free and what gets saved?</summary>
           <p>
@@ -66,8 +95,8 @@
             saved reports from My reports.
           </p>
         </details>
-      </article>
-      <details id="visual">
+      </section>
+      <details id="visual" hidden>
         <summary>Check how your website looks on phones and computers</summary>
         <p>
           Spot text that’s hard to read, small buttons and pages that scroll
@@ -104,30 +133,26 @@
             accept=".json" /></label
         ><button id="clearViews">Clear results</button>
         <p>
-          Static measurements only. Gradients, overlays, hidden states and
-          interactive behavior need manual review. No accessibility
-          certification.
+          This checks what’s visible at one moment. Try the buttons and keyboard
+          yourself too.
         </p>
         <section id="visualResults" aria-live="polite"></section>
       </details>
-      <article id="local" tabindex="-1">
-        <small>PROJECT REVIEW · ON THIS DEVICE</small>
-        <h2>Check your own project</h2>
+      <article hidden id="local" tabindex="-1">
+        <small>STEP 1 · CHOOSE YOUR PROJECT</small>
+        <h2 id="reviewTitle">Check files from your computer</h2>
         <p>
-          Start with the file checks. Then choose
-          <b class="inline">Run AI review</b> to see what might stop someone
-          from finishing a task, like booking a visit or saving a note.
+          First we check for common problems. Next you can ask the AI to look
+          for missing steps in your app.
         </p>
-        <div class="row">
+        <div hidden>
           <button id="localTab" aria-pressed="true">Local files</button
           ><button id="gitTab" aria-pressed="false">Public GitHub</button>
         </div>
         <div id="gitOptions" hidden>
           <p>
-            Read-only access from this browser to GitHub. Reviews index.html,
-            package.json, tsconfig.json, README.md and common React entry files
-            in your chosen folder, src, app or src/app. No sign-in or private
-            repositories.
+            Use a public project you have permission to check. We can’t change
+            your files or open private projects.
           </p>
           <label
             >Paste a public GitHub link<input
@@ -136,25 +161,28 @@
               autocomplete="off"
               maxlength="180"
           /></label>
-          <div class="row">
-            <label
-              >Version (optional)<input
-                id="revision"
-                placeholder="Latest by default"
-                maxlength="100"
-            /></label>
-            <label
-              >Folder (optional)<input
-                id="folder"
-                placeholder="For example, apps/web"
-                maxlength="302"
-            /></label>
-          </div>
+          <details>
+            <summary>Choose a specific version or folder</summary>
+            <div class="row">
+              <label
+                >Version (optional)<input
+                  id="revision"
+                  placeholder="Latest by default"
+                  maxlength="100"
+              /></label>
+              <label
+                >Folder (optional)<input
+                  id="folder"
+                  placeholder="For example, apps/web"
+                  maxlength="302"
+              /></label>
+            </div>
+          </details>
           <label
             ><input type="checkbox" id="approved" /> I have permission to review
             this public repository.</label
           >
-          <button id="runGit">Review GitHub files</button>
+          <button class="primary" id="runGit">Review GitHub files</button>
           <button id="stopGit" hidden>Cancel</button>
         </div>
         <div id="localOptions">
@@ -163,12 +191,17 @@
             in this tab. No uploads, installs or script execution.
           </p>
           <label
-            >Choose up to 12 files · 256 KiB each<br />index.html, package.json,
-            tsconfig.json, README.md, App, page, main or index (.jsx or .tsx)
+            >Start with index.html or README.md if you have one.
             <input type="file" multiple accept=".html,.json,.md,.jsx,.tsx"
           /></label>
           <div class="row">
-            <button id="runLocal">Check selected files</button
+            <details>
+              <summary>Which files can I use?</summary>
+              Choose up to 12 files, each up to 256 KB. We support index.html,
+              package.json, tsconfig.json, README.md and App, page, main or
+              index ending in .jsx or .tsx.
+            </details>
+            <button class="primary" id="runLocal">Check selected files</button
             ><button id="tryCoach">Try a sample booking app</button>
           </div>
         </div>
@@ -218,13 +251,13 @@
     </main>
     <dialog>
       <form method="dialog"><button>Close</button></form>
-      <h2>Review your prompt</h2>
+      <h2>A message for your coding tool</h2>
       <p>
         Read this first. Copy it into your AI coding tool only for the matching
         project. Review changes before accepting them.
       </p>
       <textarea readonly aria-label="Generated prompt"></textarea
-      ><button id="copy" class="primary">Copy prompt</button>
+      ><button id="copy" class="primary">Copy message</button>
       <button id="download">Save text</button>
     </dialog>
   </body>

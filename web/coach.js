@@ -188,8 +188,8 @@ function runModel(texts, signal, progress) {
 function reviewCoach(container, files, hashes, source, issues, example) {
   const box = document.createElement("article");
   box.className = "coach";
-  box.innerHTML = `<small>ON-DEVICE AI · OPTIONAL</small><h2>Can people finish what they came to do?</h2>
- <p>Describe one task in English, or let ShipReady look for clues in the files. It will suggest what to check next.</p>
+  box.innerHTML = `<small>STEP 2 · OPTIONAL AI HELP</small><h2>Can people finish what they came to do?</h2>
+ <p>Tell us what visitors want to do. The AI suggests steps to test, such as choosing a time and getting a confirmation. It won’t change your app.</p>
  <label>What should someone be able to do?<input id="goal" maxlength="300" autocomplete="off" placeholder="For example, book a haircut and change the time later"></label>
  <p>Use a general description without personal details. The first review downloads about 34 MB. Your text and files stay in this browser.</p>
  <button id="think" class="primary">Run AI review</button> <button id="stopThink" hidden>Stop</button>
@@ -262,7 +262,7 @@ function reviewCoach(container, files, hashes, source, issues, example) {
     }
     const [name, description, steps] = journeys[index];
     status.textContent =
-      (override ? "You chose " : "MiniLM suggests ") +
+      (override ? "You chose " : "The AI suggests ") +
       name +
       ". Based on " +
       files.size +
@@ -347,7 +347,7 @@ function reviewCoach(container, files, hashes, source, issues, example) {
       ].join("\n\n");
       $("textarea").value = body;
       dialog.showModal();
-      $("#copy").textContent = "Copy prompt";
+      $("#copy").textContent = "Copy message";
       $("#copy").onclick = async () => {
         try {
           await navigator.clipboard.writeText(body);
@@ -365,7 +365,7 @@ function reviewCoach(container, files, hashes, source, issues, example) {
     start.disabled = goal.disabled = true;
     stop.onclick = () => controller.abort();
     results.replaceChildren();
-    status.textContent = "Loading MiniLM on this device…";
+    status.textContent = "Getting the AI ready on your device…";
     try {
       const scores = await runModel(
         [goal.value.trim() || summary, ...names, ...contexts],

@@ -16,6 +16,7 @@ with sync_playwright() as pw:
         p.context.on("request", lambda req: calls.append((req.method, req.url)))
         p.on("pageerror", lambda e: print("page error", e))
         p.goto(base, wait_until="networkidle")
+        p.click('[data-start="localTab"]')
         assert not any("model_quantized" in url for _, url in calls)
 
         def file(name, text):

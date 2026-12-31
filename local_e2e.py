@@ -13,6 +13,7 @@ with sync_playwright() as pw:
             os.getenv("SHIPREADY_TEST_URL", "http://127.0.0.1:8091/"),
             wait_until="networkidle",
         )
+        p.click('[data-start="localTab"]')
         calls = []
         p.on("request", lambda r: calls.append(r.url))
 
@@ -71,7 +72,8 @@ with sync_playwright() as pw:
         report = d.value.path().read_text()
         assert marker not in report and len(json.loads(report)["rows"]) == 20
         assert "valid JSON" in check([file("package.json", b"bad")])
-        assert "256 KiB" in p.inner_text("#localOptions label")
+        p.click("#localOptions summary")
+        assert "256 KB" in p.inner_text("#localOptions details")
         assert "nonempty" in check([file("README.md", b"x" * 262145)])
         assert "nonempty" in check([file("other.md", b"test")])
         assert not p.evaluate("window.ran") and not calls, calls

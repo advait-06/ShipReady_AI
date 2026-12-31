@@ -59,8 +59,10 @@ with sync_playwright() as pw:
         p.goto(site)
         p.click('[data-start="gitTab"]')
         assert p.is_visible("#repository")
+        p.click("#backStart")
         p.click('[data-start="visual"]')
         assert p.is_visible("#visualDemo")
+        p.click("#backStart")
         p.click('[data-start="localTab"]')
         p.click("#pilotFeedback summary")
         for field in p.locator("#pilotFeedback select").all():
