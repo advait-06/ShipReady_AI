@@ -1,6 +1,6 @@
 # ShipReady AI · local fixture edition
 
-Review the fictional Field Notes project, see why each check matters and copy a scoped improvement prompt. Compare two bundled snapshots. This build accepts no customer repositories, URLs, credentials or uploads.
+Review the fictional Field Notes project, see why each check matters and copy a scoped improvement prompt. Compare two bundled snapshots. You can also check selected local files directly in the browser. No repository connection, URL, credentials or server upload is required.
 
 ## Run locally
 
@@ -38,6 +38,15 @@ The browser test is only for this trusted local UI. It runs Chromium without its
 
 ## Amplify Hosting preview
 
-Run `python build_preview.py` with the local dependencies installed to generate `amplify-preview.zip`. This manual deployment package includes only HTML, CSS and JavaScript. Reports for the two synthetic versions, two scopes and two applicability settings are computed during packaging. Browser session storage holds project history, saved prompts and feedback. No FastAPI endpoint, database, credentials or user records are shipped. This preview cannot run new audits. Regenerate and redeploy after fixture or code changes. Git pushes alone do not refresh a manual deployment.
+Run `python build_preview.py` with the local dependencies installed to generate `amplify-preview.zip`. This manual deployment package includes only HTML, CSS and JavaScript. Reports for the two synthetic versions, two scopes and two applicability settings are computed during packaging. Browser session storage holds project history, saved prompts and feedback. No FastAPI endpoint, database, credentials or user records are shipped. The fixture reports remain precomputed. The separate local review runs fresh in the browser. Regenerate and redeploy after fixture or code changes. Git pushes alone do not refresh a manual deployment.
 
 To test locally, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist` then `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python e2e.py` in another terminal.
+
+
+## Browser file review
+
+Choose up to four authorized UTF-8 files (256 KiB each), one each of index.html, package.json, tsconfig.json and README.md. Use strict JSON without comments. The browser checks 13 signals for page structure, image attributes, scripts, runtime declarations, compiler settings and setup headings. Only directly declared settings are checked. It does not run project commands, render pages or assess production readiness.
+
+Select the same project's revised files to compare with the preceding successful review. Clear before changing projects. The investigation prompt and JSON report include file digests and fixed rule descriptions. Review them before sharing. No file contents are stored in browser storage or sent to a server by this feature.
+
+Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python local_e2e.py` against the static test server. The original design and phase notes describe the earlier fixture-only milestone.

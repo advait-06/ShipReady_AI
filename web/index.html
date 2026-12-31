@@ -6,6 +6,7 @@
     <title>ShipReady AI · Local workspace</title>
     <link rel="stylesheet" href="/web/style.css" />
     <script defer src="/web/app.js"></script>
+    <script defer src="/web/local.js"></script>
   </head>
   <body>
     <header>
@@ -16,6 +17,24 @@
       </nav>
     </header>
     <main>
+      <article id="local">
+        <small>PRIVATE FILE REVIEW · ON THIS DEVICE</small>
+        <h2>Check your own project</h2>
+        <p>
+          Select one or more files you have permission to review. Files stay in
+          this tab. No uploads, installs or script execution.
+        </p>
+        <label
+          >index.html, package.json, tsconfig.json or README.md · 256 KiB each
+          <input type="file" multiple accept=".html,.json,.md"
+        /></label>
+        <div class="row">
+          <button id="runLocal">Check selected files</button
+          ><button id="clearLocal">Clear</button>
+        </div>
+        <p role="status"></p>
+        <section></section>
+      </article>
       <div role="alert" id="error"></div>
       <section id="view" aria-live="polite"></section>
     </main>

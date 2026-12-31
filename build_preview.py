@@ -14,10 +14,15 @@ def build():
     html = (
         Path("web/index.html")
         .read_text()
-        .replace("Local workspace", "Fixture preview")
-        .replace("Offline workspace", "Fixture preview")
+        .replace("Local workspace", "Browser preview")
+        .replace("Offline workspace", "Browser preview")
+    )
+    html = html.replace(
+        "<head>",
+        """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">""",
     )
     (dest / "index.html").write_text(html)
+    shutil.copy("web/local.js", dest / "web")
     shutil.copy("web/style.css", dest / "web")
     app = Path("web/app.js").read_text()
     app = (
@@ -54,7 +59,7 @@ def build():
     import zipfile
 
     with zipfile.ZipFile("amplify-preview.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for name in ("index.html", "web/style.css", "web/app.js"):
+        for name in ("index.html", "web/style.css", "web/app.js", "web/local.js"):
             z.write(dest / name, name)
 
 
