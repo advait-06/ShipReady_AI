@@ -250,3 +250,28 @@ aside button:not(.quiet) {
 aside button:not(.quiet):hover {
   background: #e0defe;
 }
+.coach {
+  background: #f0f7f6;
+  border-color: #acd6d0;
+  padding: clamp(14px, 3vw, 30px);
+}
+.coach strong {
+  font-size: 17px;
+}
+.coach ol {
+  padding-left: 22px;
+}
+.coach li {
+  margin: 18px 0;
+}
+.coach li p {
+  margin: 4px 0;
+}
+.coach button {
+  margin-bottom: 6px;
+}
+.inline {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}

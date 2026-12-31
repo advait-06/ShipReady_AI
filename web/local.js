@@ -10,8 +10,17 @@ function localReview() {
     "package.json",
     "tsconfig.json",
     "README.md",
+    "App.tsx",
+    "App.jsx",
+    "page.tsx",
+    "page.jsx",
+    "main.tsx",
+    "main.jsx",
+    "index.tsx",
+    "index.jsx",
   ];
-  let previous = [];
+  let previous = [],
+    dispose = () => {};
   function every(selector, test) {
     return (d) => {
       const items = d.querySelectorAll(selector);
@@ -217,6 +226,8 @@ function localReview() {
   $("#gitTab").onclick = () => mode(true);
   $("#localTab").onclick = () => mode(false);
   function clear() {
+    dispose();
+    dispose = () => {};
     lastKey = lastRevision = "";
     $("#approved").checked = false;
     for (const field of ["#repository", "#revision", "#folder"])
@@ -230,16 +241,21 @@ function localReview() {
   panel.querySelector("#clearLocal").onclick = clear;
   git.onclick = () => review(true);
   run.onclick = () => review(false);
-  async function review(remote) {
+  $("#tryCoach").onclick = () => review(false, true);
+  async function review(remote, example = false) {
     if (remote && !$("#approved").checked) {
       message.textContent = "Confirm permission before reading GitHub.";
       return;
     }
+    dispose();
+    dispose = () => {};
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort("timeout"), 30000);
     stop.onclick = () => controller.abort("cancel");
     stop.hidden = !remote;
-    const controls = panel.querySelectorAll("input,#gitTab,#localTab,#runGit");
+    const controls = panel.querySelectorAll(
+      "input,#gitTab,#localTab,#runGit,#tryCoach",
+    );
     controls.forEach((el) => (el.disabled = true));
 
     run.disabled = true;
@@ -256,18 +272,41 @@ function localReview() {
             controller.signal,
             (text) => (message.textContent = text),
           )
-        : { files: Array.from(picker.files), source: null };
+        : {
+            files: example
+              ? [
+                  new File(
+                    [
+                      "# Salon appointments\nChoose a time, book a haircut and reschedule a booking.",
+                    ],
+                    "README.md",
+                  ),
+                  new File(
+                    [
+                      "export function App(){\n return <button>Book now</button>\n}",
+                    ],
+                    "App.tsx",
+                  ),
+                ]
+              : Array.from(picker.files),
+            source: null,
+          };
       const key = source
         ? source.project.toLowerCase() + "/" + source.folder
-        : "local";
+        : example
+          ? "sample"
+          : "local";
       const compare = key === lastKey ? lastRevision : "";
 
-      if (!files.length || files.length > 4)
-        throw Error("Choose one to four supported files.");
+      if (!files.length || files.length > 12)
+        throw Error("Choose one to twelve supported files.");
+      const texts = new Map();
       const docs = new Map(),
         hashes = {};
       for (const file of files) {
-        const idx = supported.indexOf(file.name);
+        const idx = supported.indexOf(
+          remote ? file.name.split("/").pop() : file.name,
+        );
         if (idx < 0 || docs.has(idx) || !file.size || file.size > 262144)
           throw Error(
             "Use each listed filename once. Each file must be nonempty and at most 256 KiB.",
@@ -285,6 +324,7 @@ function localReview() {
           new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
           (b) => b.toString(16).padStart(2, "0"),
         ).join("");
+        texts.set(file.name, raw);
         let doc = raw;
         if (idx === 0) {
           // An inert document keeps scripts, custom elements and resource requests inactive.
@@ -344,7 +384,7 @@ function localReview() {
         " checks applied · " +
         issues.length +
         " to review";
-      output.innerHTML = `<h3>${issues.length ? "What to check first" : "No concerns in the checks that ran"}</h3>
+      output.innerHTML = `<h3>${!assessed.length ? "No basic checks apply to these files" : issues.length ? "What to check first" : "No concerns in the checks that ran"}</h3>
       <p>We read the files you chose. We didn’t open your app, so some items may already work. Check them before changing anything.</p>
       ${issues.map((r, i) => `<hr><small>${i + 1} · ${r.change || "Check this"}</small><h3>${r.title}</h3><p>${r.why}</p><button data-review="${r.id}">Ask my AI about this</button>`).join("")}
       <div class="row"><button id="reviewLocal">Ask my AI about all items</button><button id="summaryLocal">Save a simple report</button></div>
@@ -388,6 +428,11 @@ function localReview() {
             2,
           ),
         );
+      if (example)
+        message.textContent =
+          "Sample salon app · No personal files used. Select Run AI review below.";
+      dispose = reviewCoach(output, texts, hashes, source, issues, example);
+      output.scrollIntoView({ block: "start" });
       const promptButton = output.querySelector("#reviewLocal");
       promptButton.disabled = !issues.length;
       promptButton.onclick = () => ask(issues);

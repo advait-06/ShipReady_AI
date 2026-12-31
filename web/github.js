@@ -89,12 +89,33 @@ async function githubSnapshot(input, ref, folder, names, signal, update) {
       tree = sha(dir.sha);
     }
   }
+  // Only follow standard project folders. Never recurse into arbitrary paths.
+  const locations = new Map(
+    entries.map((e) => [e.path, { entry: e, prefix: "" }]),
+  );
+  async function child(list, name, prefix) {
+    const dir = list.find(
+      (e) => e.path === name && e.mode === "040000" && e.type === "tree",
+    );
+    if (!dir) return [];
+    const data = await read("/git/trees/" + sha(dir.sha));
+    if (data.sha !== dir.sha || data.truncated || !Array.isArray(data.tree))
+      throw Error("Incomplete project folder. Try local files.");
+    for (const entry of data.tree) {
+      if (names.slice(4).includes(entry.path) && !locations.has(entry.path))
+        locations.set(entry.path, { entry, prefix: prefix + name + "/" });
+    }
+    return data.tree;
+  }
+  const src = await child(entries, "src", "");
+  await child(entries, "app", "");
+  await child(src, "app", "src/");
   const files = [],
     skipped = [];
   for (const name of names) {
-    const entry = entries.find((e) => e.path === name);
+    const { entry, prefix } = locations.get(name) || {};
     if (!entry) {
-      skipped.push(name + " missing");
+      if (names.indexOf(name) < 4) skipped.push(name + " missing");
       continue;
     }
     if (
@@ -117,7 +138,7 @@ async function githubSnapshot(input, ref, folder, names, signal, update) {
       throw Error("File metadata changed. Try again.");
     const bytes = Uint8Array.from(atob(blob.content), (c) => c.charCodeAt(0));
     if (bytes.length !== entry.size) throw Error("Incomplete file response.");
-    files.push(new File([bytes], name));
+    files.push(new File([bytes], prefix + name));
   }
   if (!files.length)
     throw Error("No supported files in this folder. " + skipped.join(" · "));

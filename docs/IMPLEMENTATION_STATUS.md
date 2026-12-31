@@ -33,3 +33,7 @@ Original yielded seven failed checks and three reviews. Revised passed all 18 in
 ## Next milestone
 
 Expand the benign UI fixture corpus to cover component markup, nested controls, labels, multiple pages, repeated elements, alternative implementations and ambiguous cases. Require independent evidence tests and per-component comparison before generalizing beyond these fixtures. Keep external acquisition and live inspection unavailable pending separate authorization and isolation work.
+
+## Browser AI milestone (supersedes the earlier local-only status)
+
+The Amplify preview now includes direct public GitHub reads, 20 basic checks and an optional on-device semantic model for six workflows. See [AI review](AI_REVIEW.md) for exact limits. The Python service is still local. Private repositories, full codebase analysis, cloud history and live website testing remain out of scope.

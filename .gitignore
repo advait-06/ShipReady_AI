@@ -5,3 +5,8 @@ __pycache__
 
 dist/
 amplify-preview.zip
+web/model/*.js
+web/model/*.wasm
+web/model/*.onnx
+web/model/*.json
+.model-cache/

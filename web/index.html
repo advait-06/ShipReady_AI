@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/web/style.css" />
     <script defer src="/web/app.js"></script>
     <script defer src="/web/github.js"></script>
+    <script defer src="/web/coach.js"></script>
     <script defer src="/web/local.js"></script>
   </head>
   <body>
@@ -22,15 +23,21 @@
       <article id="local" tabindex="-1">
         <small>PROJECT REVIEW · ON THIS DEVICE</small>
         <h2>Check your own project</h2>
+        <p>
+          Start with the file checks. Then choose
+          <b class="inline">Run AI review</b> to see what might stop someone
+          from finishing a task, like booking a visit or saving a note.
+        </p>
         <div class="row">
           <button id="localTab" aria-pressed="true">Local files</button
           ><button id="gitTab" aria-pressed="false">Public GitHub</button>
         </div>
         <div id="gitOptions" hidden>
           <p>
-            Read-only access from this browser to GitHub. Only index.html,
-            package.json, tsconfig.json and README.md in one folder are
-            reviewed. No sign-in or private repositories.
+            Read-only access from this browser to GitHub. Reviews index.html,
+            package.json, tsconfig.json, README.md and common React entry files
+            in your chosen folder, src, app or src/app. No sign-in or private
+            repositories.
           </p>
           <label
             >Paste a public GitHub link<input
@@ -66,11 +73,13 @@
             in this tab. No uploads, installs or script execution.
           </p>
           <label
-            >index.html, package.json, tsconfig.json or README.md · 256 KiB each
-            <input type="file" multiple accept=".html,.json,.md"
+            >Choose up to 12 files · 256 KiB each<br />index.html, package.json,
+            tsconfig.json, README.md, App, page, main or index (.jsx or .tsx)
+            <input type="file" multiple accept=".html,.json,.md,.jsx,.tsx"
           /></label>
           <div class="row">
-            <button id="runLocal">Check selected files</button>
+            <button id="runLocal">Check selected files</button
+            ><button id="tryCoach">Try a sample booking app</button>
           </div>
         </div>
         <button id="clearLocal">Clear</button>

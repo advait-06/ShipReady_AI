@@ -6,9 +6,11 @@ import shutil
 
 import audit
 import prompts
+import model_assets
 
 
 def build():
+    model_assets.prepare()
     dest = Path("dist")
     (dest / "web").mkdir(parents=True, exist_ok=True)
     html = (
@@ -19,9 +21,17 @@ def build():
     )
     html = html.replace(
         "<head>",
-        """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.github.com; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">""",
+        """<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://api.github.com; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; base-uri 'none'; form-action 'none'">""",
     )
     (dest / "index.html").write_text(html)
+    extras = [
+        "web/inference.js",
+        "web/coach.js",
+        *["web/model/" + name for name in model_assets.ASSETS],
+    ]
+    (dest / "web/model").mkdir(exist_ok=True)
+    for path in extras:
+        shutil.copy(path, dest / path)
     shutil.copy("web/github.js", dest / "web")
     shutil.copy("web/local.js", dest / "web")
     shutil.copy("web/style.css", dest / "web")
@@ -48,6 +58,7 @@ def build():
 
     with zipfile.ZipFile("amplify-preview.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for name in (
+            *extras,
             "index.html",
             "web/style.css",
             "web/app.js",

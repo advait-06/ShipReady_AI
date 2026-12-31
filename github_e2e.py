@@ -53,10 +53,24 @@ with sync_playwright() as pw:
                             sha=sha,
                             size=len(data),
                         ),
+                        dict(path="src", type="tree", mode="040000", sha="3" * 40),
                         dict(path="README.md", type="blob", mode="120000", size=4),
                         dict(
                             path="package.json", type="blob", mode="100644", size=300000
                         ),
+                    ],
+                )
+            elif path == "git/trees/" + "3" * 40:
+                result = dict(
+                    sha="3" * 40,
+                    tree=[
+                        dict(
+                            path="App.tsx",
+                            type="blob",
+                            mode="100644",
+                            size=len(data),
+                            sha=sha,
+                        )
                     ],
                 )
             else:
@@ -86,7 +100,7 @@ with sync_playwright() as pw:
         assert (
             "ALT · Review" in first
             and "unsupported type" in first
-            and len(requests) == 4
+            and len(requests) == 6
         ), first
         page.click("#reviewLocal")
         assert "PRIVATE_EXAMPLE" not in page.input_value("textarea")

@@ -2,6 +2,12 @@
 
 Review the fictional Field Notes project, see why each check matters and copy a scoped improvement prompt. Compare two bundled snapshots. You can also check selected local files directly in the browser. No repository connection, URL, credentials or server upload is required.
 
+## Try the on-device AI review
+
+Select **Check my own app** and choose **Try a sample booking app**, or start a file review. Click **Run AI review** after checking the scope. Optionally describe one customer goal in English. The first run fetches about 34 MB of assets from this site. No model account or API key is needed. Select another task if the suggestion is off. Save the plan or review a message before copying it to a coding assistant.
+
+MiniLM compares descriptions with six supported journeys and ranks steps. Rules then check wording in the selected files and distinguish documentation from app files. This is a task-specific semantic model with curated advice. It does not generate free-form answers or operate a live site. See [model and evidence limits](docs/AI_REVIEW.md).
+
 ## Run locally
 
 From this directory with Python 3.12 on Linux or macOS, use a clean environment without tracing or provider credentials.
@@ -10,6 +16,7 @@ From this directory with Python 3.12 on Linux or macOS, use a clean environment 
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python model_assets.py
 SHIPREADY_MODE=fixture python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
@@ -38,14 +45,14 @@ The browser test is only for this trusted local UI. It runs Chromium without its
 
 ## Amplify Hosting preview
 
-Run `python build_preview.py` with the local dependencies installed to generate `amplify-preview.zip`. This manual deployment package includes only HTML, CSS and JavaScript. Reports for the two synthetic versions, two scopes and two applicability settings are computed during packaging. Browser session storage holds project history, saved prompts and feedback. No FastAPI endpoint, database, credentials or user records are shipped. The fixture reports remain precomputed. The separate local review runs fresh in the browser. Regenerate and redeploy after fixture or code changes. Git pushes alone do not refresh a manual deployment.
+Run `python build_preview.py` with the local dependencies installed to generate `amplify-preview.zip`. This manual deployment package includes HTML, CSS, JavaScript, the WASM runtime, model weights, tokenizer and notices. Reports for the two synthetic versions, two scopes and two applicability settings are computed during packaging. Browser session storage holds project history, saved prompts and feedback. No FastAPI endpoint, database, credentials or user records are shipped. The fixture reports remain precomputed. The separate local review runs fresh in the browser. Regenerate and redeploy after fixture or code changes. Git pushes alone do not refresh a manual deployment.
 
 To test locally, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist` then `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python e2e.py` in another terminal.
 
 
 ## Browser file review
 
-Choose up to four authorized UTF-8 files (256 KiB each), one each of index.html, package.json, tsconfig.json and README.md. Use strict JSON without comments. The browser checks 20 signals for page structure, button names, form labels, link names, embedded frames, caption tracks, table headers, search summaries, image attributes, scripts, runtime declarations, compiler settings and setup headings. Only directly declared settings are checked. It does not run project commands, render pages or assess production readiness.
+Choose up to twelve authorized UTF-8 files (256 KiB each), one each of index.html, package.json, tsconfig.json and README.md plus App, main, index and page with .jsx or .tsx extensions. Only the AI review considers the React files. Use strict JSON without comments. The browser checks 20 signals for page structure, button names, form labels, link names, embedded frames, caption tracks, table headers, search summaries, image attributes, scripts, runtime declarations, compiler settings and setup headings. Only directly declared settings are checked. It does not run project commands, render pages or assess production readiness.
 
 Select the same project's revised files to compare with the preceding successful review. Clear before changing projects. The investigation prompt and JSON report include file digests and fixed rule descriptions. Review them before sharing. No file contents are stored in browser storage or sent to a server by this feature.
 
@@ -55,8 +62,8 @@ Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python local_e2e.py` against the 
 
 Select **Public GitHub**, enter an authorized public repository URL or owner/repository, optionally enter a branch, tag or full commit and a folder up to three levels deep, confirm permission and start the review. Try advait-06/ShipReady_AI with folder fixtures/original to reproduce the ten review items in the example. Repeat on another revision of the same folder to compare. Clearing the review forgets the previous comparison.
 
-The browser contacts api.github.com directly. GitHub receives your IP address and requested public references. Never enter credentials or private project details. The browser requests a commit, traverses its trees without recursion, then reads only matching regular file blobs by SHA. No installation token, model, server upload, code execution or additional AWS resources. The public API has shared rate limits. Use local files if requests are throttled.
+The browser contacts api.github.com directly. GitHub receives your IP address and requested public references. Never enter credentials or private project details. The browser requests a commit, traverses its trees without recursion, then reads only matching regular file blobs by SHA. No installation token, server upload, code execution or additional AWS resources. The public API has shared rate limits. Use local files if requests are throttled.
 
-Up to nine requests per review, 30 seconds, 1 MiB per response and 4 MiB total JSON. Each decoded file must be at most 256 KiB. Links, submodules and oversized files are skipped. No archives or redirects. The same 20 browser checks apply, including strict JSON parsing. The report identifies the revision, folder, excluded files and hashes. A review covers one folder only.
+Up to twenty requests per review, 30 seconds, 1 MiB per response and 4 MiB total JSON. Each decoded file must be at most 256 KiB. Links, submodules and oversized files are skipped. No archives or redirects. The same 20 browser checks apply, including strict JSON parsing. The report identifies the revision, folder, excluded files and hashes. React files can also come from src, app or src/app below the chosen folder. Only the first match for each allowed filename is used.
 
 Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python github_e2e.py` against the static build for mocked desktop and mobile tests.
