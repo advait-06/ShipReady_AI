@@ -207,3 +207,16 @@ section {
 #saved {
   white-space: pre-wrap;
 }
+button[aria-pressed="true"] {
+  background: #5145d6;
+  color: white;
+}
+#local .row {
+  margin: 12px 0;
+}
+#local [role="status"] {
+  margin-top: 12px;
+}
+#local label {
+  min-width: 0;
+}

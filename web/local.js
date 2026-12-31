@@ -2,9 +2,9 @@
 function localReview() {
   const panel = document.querySelector("#local");
   const output = panel.querySelector("section");
-  const picker = panel.querySelector("input");
+  const picker = panel.querySelector("input[type=file]");
   const message = panel.querySelector("[role=status]");
-  const run = panel.querySelector("button");
+  const run = panel.querySelector("#runLocal");
   const supported = [
     "index.html",
     "package.json",
@@ -121,20 +121,65 @@ function localReview() {
   function textValue(v) {
     return typeof v === "string" && !!v.trim();
   }
+  let lastKey = "",
+    lastRevision = "";
+  const git = $("#runGit"),
+    stop = $("#stopGit");
+  function mode(remote) {
+    $("#gitOptions").hidden = !remote;
+    $("#localOptions").hidden = remote;
+    $("#gitTab").setAttribute("aria-pressed", String(remote));
+    $("#localTab").setAttribute("aria-pressed", String(!remote));
+    clear();
+  }
+  $("#gitTab").onclick = () => mode(true);
+  $("#localTab").onclick = () => mode(false);
   function clear() {
+    lastKey = lastRevision = "";
+    $("#approved").checked = false;
+    for (const field of ["#repository", "#revision", "#folder"])
+      $(field).value = "";
+
     previous = [];
     output.replaceChildren();
     picker.value = "";
     message.textContent = "";
   }
   panel.querySelector("#clearLocal").onclick = clear;
-  run.onclick = async () => {
+  git.onclick = () => review(true);
+  run.onclick = () => review(false);
+  async function review(remote) {
+    if (remote && !$("#approved").checked) {
+      message.textContent = "Confirm permission before reading GitHub.";
+      return;
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort("timeout"), 30000);
+    stop.onclick = () => controller.abort("cancel");
+    stop.hidden = !remote;
+    const controls = panel.querySelectorAll("input,#gitTab,#localTab,#runGit");
+    controls.forEach((el) => (el.disabled = true));
+
     run.disabled = true;
     panel.querySelector("#clearLocal").disabled = true;
     message.textContent = "Reading selected files…";
     output.replaceChildren();
     try {
-      const files = Array.from(picker.files);
+      const { files, source } = remote
+        ? await githubSnapshot(
+            $("#repository").value,
+            $("#revision").value.trim(),
+            $("#folder").value.trim(),
+            supported,
+            controller.signal,
+            (text) => (message.textContent = text),
+          )
+        : { files: Array.from(picker.files), source: null };
+      const key = source
+        ? source.project.toLowerCase() + "/" + source.folder
+        : "local";
+      const compare = key === lastKey ? lastRevision : "";
+
       if (!files.length || files.length > 4)
         throw Error("Choose one to four supported files.");
       const docs = new Map(),
@@ -189,7 +234,7 @@ function localReview() {
               : result
                 ? "Present"
                 : "Review";
-        const old = previous.find((r) => r.id === id);
+        const old = key === lastKey && previous.find((r) => r.id === id);
         const change =
           old?.status === "Review"
             ? result == null
@@ -202,6 +247,9 @@ function localReview() {
               : "";
         return { id, file: supported[index], title, why, status, change };
       });
+      controller.signal.throwIfAborted();
+      lastKey = key;
+      lastRevision = source?.revision || "";
       previous = rows;
       const issues = rows.filter((r) => r.status === "Review");
       const assessed = rows.filter((r) =>
@@ -233,16 +281,44 @@ function localReview() {
           )
           .join("") +
         "</details><p>Choose updated files and run again to compare the same project. Clear before switching projects.</p>";
+      if (source) {
+        output.querySelector("h3").textContent =
+          "GitHub results · readiness unknown";
+        const info = document.createElement("p");
+        info.textContent =
+          source.project +
+          (source.folder ? "/" + source.folder : "") +
+          " · " +
+          source.revision +
+          (compare ? " · Compared with " + compare : "") +
+          (source.skipped.length
+            ? " · Skipped: " + source.skipped.join(" · ")
+            : "");
+        output.prepend(info);
+        output.querySelector("p:last-child").textContent =
+          "Choose another revision of the same repository and folder to compare.";
+      }
       output.querySelector("#exportLocal").onclick = () =>
         save(
           "local-report.json",
-          JSON.stringify({ version: 1, hashes, rows }, null, 2),
+          JSON.stringify(
+            { version: 1, source, compare, hashes, rows },
+            null,
+            2,
+          ),
         );
       const promptButton = output.querySelector("#reviewLocal");
       promptButton.disabled = !issues.length;
       promptButton.onclick = () => {
         const body = [
           "Investigate only. No edits. ShipReady local review v1. These source signals need confirmation. Read the repository instructions and check the current branch against these file hashes in an isolated local worktree. Consider inherited settings and existing alternatives.",
+          ...(source
+            ? [
+                "Public GitHub commit " +
+                  source.revision +
+                  ". Verify the selected folder and filenames independently.",
+              ]
+            : []),
           ...issues.map(
             (r) =>
               r.id +
@@ -271,12 +347,19 @@ function localReview() {
         $("#download").onclick = () => save("investigate.txt", body);
       };
     } catch (e) {
-      message.textContent = e.message;
+      message.textContent = controller.signal.aborted
+        ? controller.signal.reason === "cancel"
+          ? "Review canceled."
+          : "Review timed out. Try local files."
+        : e.message;
     } finally {
+      clearTimeout(timeout);
+      stop.hidden = true;
+      controls.forEach((el) => (el.disabled = false));
       run.disabled = false;
       panel.querySelector("#clearLocal").disabled = false;
       picker.value = "";
     }
-  };
+  }
 }
 localReview();

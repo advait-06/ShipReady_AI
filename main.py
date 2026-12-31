@@ -85,7 +85,7 @@ async def local(req: Request, call_next):
         )
     res.headers["Cache-Control"] = "no-store"
     res.headers["Content-Security-Policy"] = (
-        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        "default-src 'self'; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'none'"
     )
     return res
 

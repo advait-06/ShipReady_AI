@@ -50,3 +50,13 @@ Choose up to four authorized UTF-8 files (256 KiB each), one each of index.html,
 Select the same project's revised files to compare with the preceding successful review. Clear before changing projects. The investigation prompt and JSON report include file digests and fixed rule descriptions. Review them before sharing. No file contents are stored in browser storage or sent to a server by this feature.
 
 Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python local_e2e.py` against the static test server. The original design and phase notes describe the earlier fixture-only milestone.
+
+## Direct public GitHub review
+
+Select **Public GitHub**, enter an authorized public repository URL or owner/repository, optionally enter a branch, tag or full commit and a folder up to three levels deep, confirm permission and start the review. Try advait-06/ShipReady_AI with folder fixtures/original to reproduce the seven review items in the example. Repeat on another revision of the same folder to compare. Clearing the review forgets the previous comparison.
+
+The browser contacts api.github.com directly. GitHub receives your IP address and requested public references. Never enter credentials or private project details. The browser requests a commit, traverses its trees without recursion, then reads only matching regular file blobs by SHA. No installation token, model, server upload, code execution or additional AWS resources. The public API has shared rate limits. Use local files if requests are throttled.
+
+Up to nine requests per review, 30 seconds, 1 MiB per response and 4 MiB total JSON. Each decoded file must be at most 256 KiB. Links, submodules and oversized files are skipped. No archives or redirects. The same 13 browser checks apply, including strict JSON parsing. The report identifies the revision, folder, excluded files and hashes. A review covers one folder only.
+
+Run `SHIPREADY_TEST_URL=http://127.0.0.1:8080/ python github_e2e.py` against the static build for mocked desktop and mobile tests.

@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         p.on("request", lambda r: calls.append(r.url))
 
         def check(files):
-            p.set_input_files("#local input", files)
+            p.set_input_files("#local input[type=file]", files)
             p.click("#runLocal")
             p.wait_for_selector("#runLocal:enabled")
             return p.inner_text("#local")
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
         report = d.value.path().read_text()
         assert marker not in report and len(json.loads(report)["rows"]) == 13
         assert "valid JSON" in check([file("package.json", b"bad")])
-        assert "256 KiB" in p.inner_text("#local label")
+        assert "256 KiB" in p.inner_text("#localOptions label")
         assert "nonempty" in check([file("README.md", b"x" * 262145)])
         assert "nonempty" in check([file("other.md", b"test")])
         assert not p.evaluate("window.ran") and not calls, calls

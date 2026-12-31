@@ -6,6 +6,7 @@
     <title>ShipReady AI · Local workspace</title>
     <link rel="stylesheet" href="/web/style.css" />
     <script defer src="/web/app.js"></script>
+    <script defer src="/web/github.js"></script>
     <script defer src="/web/local.js"></script>
   </head>
   <body>
@@ -18,20 +19,60 @@
     </header>
     <main>
       <article id="local">
-        <small>PRIVATE FILE REVIEW · ON THIS DEVICE</small>
+        <small>PROJECT REVIEW · ON THIS DEVICE</small>
         <h2>Check your own project</h2>
-        <p>
-          Select one or more files you have permission to review. Files stay in
-          this tab. No uploads, installs or script execution.
-        </p>
-        <label
-          >index.html, package.json, tsconfig.json or README.md · 256 KiB each
-          <input type="file" multiple accept=".html,.json,.md"
-        /></label>
         <div class="row">
-          <button id="runLocal">Check selected files</button
-          ><button id="clearLocal">Clear</button>
+          <button id="localTab" aria-pressed="true">Local files</button
+          ><button id="gitTab" aria-pressed="false">Public GitHub</button>
         </div>
+        <div id="gitOptions" hidden>
+          <p>
+            Read-only access from this browser to GitHub. Only index.html,
+            package.json, tsconfig.json and README.md in one folder are
+            reviewed. No sign-in or private repositories.
+          </p>
+          <label
+            >Public repository<input
+              id="repository"
+              placeholder="owner/repository"
+              autocomplete="off"
+              maxlength="180"
+          /></label>
+          <div class="row">
+            <label
+              >Branch, tag or commit<input
+                id="revision"
+                placeholder="Default branch"
+                maxlength="100"
+            /></label>
+            <label
+              >Folder<input
+                id="folder"
+                placeholder="Repository root"
+                maxlength="302"
+            /></label>
+          </div>
+          <label
+            ><input type="checkbox" id="approved" /> I have permission to review
+            this public repository.</label
+          >
+          <button id="runGit">Review GitHub files</button>
+          <button id="stopGit" hidden>Cancel</button>
+        </div>
+        <div id="localOptions">
+          <p>
+            Select one or more files you have permission to review. Files stay
+            in this tab. No uploads, installs or script execution.
+          </p>
+          <label
+            >index.html, package.json, tsconfig.json or README.md · 256 KiB each
+            <input type="file" multiple accept=".html,.json,.md"
+          /></label>
+          <div class="row">
+            <button id="runLocal">Check selected files</button>
+          </div>
+        </div>
+        <button id="clearLocal">Clear</button>
         <p role="status"></p>
         <section></section>
       </article>
